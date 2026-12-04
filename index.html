@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* 12-04 media-c: Whop's checkout can come back as ?receipt_id=…&checkout_status=success without our ?bought=1 (bizz-n18 live test). Read that as bought=1 and drop Whop's payment ids from the address, before any other script or the counter runs. */(function(){try{var q=new URLSearchParams(location.search);if(q.get('checkout_status')!=='success')return;['receipt_id','payment_id','checkout_status','status','state_id'].forEach(function(k){q.delete(k);});q.set('bought','1');history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rough Shelf: drying log for rough-turned bowls (free, no sign-up)</title>
+<meta name="description" content="A drying log for rough-turned bowls. Number each blank, weigh it now and then, and see percent lost, how fast it is still drying, which ones to weigh today and which ones have gone steady and are ready to finish-turn. Free, works on your phone, no sign-up.">
+<link rel="canonical" href="https://samsbench.com/bowl-dry/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rough Shelf: which of your roughed bowls are dry?">
+<meta property="og:description" content="Weigh your rough-turned bowls now and then. Rough Shelf tracks percent lost, how fast each one is still drying, and tells you when the weight has gone steady.">
+<meta property="og:url" content="https://samsbench.com/bowl-dry/">
+<meta property="og:image" content="https://samsbench.com/bowl-dry/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Zilla+Slab:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#efe6d6; --panel:#fbf7ef; --ink:#221a12; --ink2:#4b3f33; --line:#cdbfa8;
+  --walnut:#6b3f1f; --walnut-ink:#fff8ee; --tag:#f7edd6; --tag-edge:#c9b38a; --string:#9a8466;
+  --wet:#2b5d8a; --dry:#a35c12; --ready:#2f6b35; --done:#5b5148; --warn:#b3261e; --focus:#1f5fd1;
+  --marker:"Permanent Marker","Comic Sans MS",cursive; --slab:"Zilla Slab",Georgia,serif; --code:"Zilla Slab",Georgia,serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#1b1713; --panel:#26211b; --ink:#f3ece1; --ink2:#d6cbbb; --line:#463d33; --tag:#efe3c8; --focus:#8fb4ff; --walnut:#8a5530; }
+}
+:root[data-theme="dark"]{ --bg:#1b1713; --panel:#26211b; --ink:#f3ece1; --ink2:#d6cbbb; --line:#463d33; --tag:#efe3c8; --focus:#8fb4ff; --walnut:#8a5530; }
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--walnut)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.btn:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+button,.btn{font:inherit;font-size:16px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block;line-height:1.3}
+button.primary,.btn.primary{background:var(--walnut);border-color:var(--walnut);color:var(--walnut-ink);font-weight:700}
+button.small,.btn.small{font-size:15px;padding:8px 12px;border-width:1.5px;min-height:40px}
+button.link{border:0;background:none;padding:0;color:var(--walnut);text-decoration:underline;font-size:inherit}
+input,select,textarea{font:inherit;font-size:17px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) input, :root:not([data-theme="light"]) select, :root:not([data-theme="light"]) textarea{background:#14110e} }
+label{display:block;font-size:15px;font-weight:600;margin:0 0 4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* ---- top ---- */
+.top{background:var(--walnut);color:var(--walnut-ink);background-image:repeating-radial-gradient(circle at 92% -40%, rgba(255,255,255,.0) 0 18px, rgba(255,255,255,.06) 18px 20px)}
+.top .in{max-width:1120px;margin:0 auto;padding:26px 16px 24px}
+.top h1{font-family:var(--slab);font-weight:700;font-size:clamp(34px,6vw,58px);line-height:1;margin:0}
+.top h1 span{font-family:var(--marker);font-weight:400;font-size:.62em;display:inline-block;transform:rotate(-3deg);margin-left:.25em;background:var(--tag);color:#221a12;padding:.05em .35em;border-radius:4px}
+.top p{margin:12px 0 0;font-size:19px;max-width:720px}
+
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 40px}
+.notice{background:#f6d77a;color:#221a12;border-radius:10px;padding:10px 14px;margin:0 0 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.notice button{margin-left:auto;border-color:#221a12;color:#221a12;background:#fff6d8}
+.notice[hidden]{display:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 18px}
+.panel h2{font-family:var(--slab);font-size:26px;line-height:1.15;margin:0 0 10px}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){ .cols{grid-template-columns:minmax(0,1fr)} }
+
+/* ---- weigh list ---- */
+.weighhead{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:0 0 10px}
+.weighhead h2{margin:0;flex:1 1 220px}
+.weighhead .on{width:auto}
+.weighhead select{width:auto}
+.backup{background:#f6d77a;color:#221a12;border-radius:8px;padding:8px 10px;margin:12px 0 0;font-size:15px}
+.backup[hidden]{display:none}
+.due{list-style:none;margin:0;padding:0}
+.due li{display:grid;grid-template-columns:76px minmax(0,1fr) 120px auto;gap:10px;align-items:center;padding:9px 0;border-top:1px dashed var(--line)}
+.due li:first-child{border-top:0}
+.due .code{font-family:var(--code);font-weight:700;font-size:24px;line-height:1;text-align:center;background:var(--tag);color:#221a12;border-radius:6px;padding:6px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.due .what{font-size:15px;line-height:1.35;color:var(--ink)}
+.due .what b{font-size:17px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.due .code.long{font-size:14px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.15;padding:6px 3px}
+.tagcard .c.long{font-size:22px}
+.due .late{color:var(--warn);font-weight:700}
+.due input{text-align:right}
+@media (max-width:520px){ .due li{grid-template-columns:64px minmax(0,1fr) 92px} .due li button{grid-column:3} }
+.empty{padding:6px 0;color:var(--ink)}
+.any{margin-top:14px;padding-top:12px;border-top:2px solid var(--line);display:grid;grid-template-columns:110px 120px auto;gap:10px;align-items:end}
+@media (max-width:420px){ .any{grid-template-columns:1fr 1fr} .any button{grid-column:1/-1} }
+
+/* ---- add ---- */
+.addgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.addgrid .wide{grid-column:1/-1}
+.hint{font-size:15px;margin:6px 0 0}
+.wunit{display:flex;gap:6px}
+.wunit select{width:auto}
+
+/* ---- shelf ---- */
+.shelfhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:6px 0 12px}
+.shelfhead h2{font-family:var(--slab);font-size:30px;margin:0;flex:1 1 auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding:6px 0 0}
+.tagcard{position:relative;background:var(--tag);color:#221a12;border:1.5px solid var(--tag-edge);border-radius:10px 10px 10px 10px;padding:14px 14px 12px 40px;text-align:left;font:inherit;cursor:pointer;width:100%;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.tagcard:hover{transform:rotate(-.4deg)}
+.tagcard::before{content:"";position:absolute;left:12px;top:20px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--tag-edge)}
+.tagcard::after{content:"";position:absolute;left:-10px;top:26px;width:30px;height:2px;background:var(--string);transform:rotate(-14deg)}
+.tagcard .c{font-family:var(--code);font-weight:700;font-size:30px;line-height:1;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:96px}
+.tagcard .sp{display:block;font-weight:700;font-size:16px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tagcard .meta{display:block;font-size:14px;margin-top:2px}
+.tagcard svg{display:block;width:100%;height:58px;margin-top:8px}
+.tagcard .big{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-top:4px}
+.tagcard .big b{font-size:20px;font-family:var(--slab)}
+.stamp{position:absolute;right:10px;top:12px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border:2px solid currentColor;border-radius:6px;padding:2px 6px;transform:rotate(4deg);background:rgba(255,255,255,.55)}
+.st-new{color:var(--wet)} .st-drying{color:var(--wet)} .st-slowing{color:var(--dry)} .st-ready{color:var(--ready)} .st-check{color:var(--dry)} .st-done{color:var(--done)}
+.shelfempty{background:var(--panel);border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center}
+
+/* ---- detail dialog ---- */
+dialog{border:0;border-radius:14px;padding:0;max-width:680px;width:calc(100% - 24px);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(20,14,8,.55)}
+.dlg{padding:18px}
+.dlg h3{font-family:var(--code);font-weight:700;font-size:34px;margin:0;line-height:1.1;overflow-wrap:anywhere}
+.dlg .sub{margin:2px 0 10px;font-size:16px}
+.dlg svg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:8px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.facts div{background:var(--bg);border-radius:8px;padding:8px}
+.facts b{display:block;font-family:var(--slab);font-size:22px;line-height:1.1}
+.facts span{font-size:13px}
+@media (max-width:480px){ .facts{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.tablewrap{overflow-x:auto;position:relative}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.estimate{background:#e6f0e2;color:#1d3d21;border-radius:8px;padding:8px 10px;margin:10px 0;font-size:15px}
+.estimate.lock{background:var(--bg);color:var(--ink)}
+.dlgbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:14px}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:700}
+
+/* ---- pro / misc ---- */
+.pro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:760px){ .pro{grid-template-columns:minmax(0,1fr)} }
+.pro ul{padding-left:20px;margin:8px 0}
+.price{font-family:var(--slab);font-size:44px;line-height:1}
+.how ol{padding-left:22px;margin:6px 0}
+.how li{margin:0 0 6px}
+footer{max-width:1120px;margin:0 auto;padding:10px 16px 40px;font-size:15px}
+.sheet{display:none}
+
+@media print{
+  body{background:#fff}
+  body.printing-labels > *:not(.sheet){display:none !important}
+  body.printing-labels .sheet{display:grid !important;grid-template-columns:repeat(3,1fr);gap:6mm}
+  .lab{border:1px dashed #888;padding:4mm;break-inside:avoid;font:11pt system-ui,sans-serif;color:#000}
+  .lab b{display:block;font-family:var(--code);font-weight:700;font-size:30pt;line-height:1}
+}
+@media (prefers-reduced-motion: reduce){ .tagcard:hover{transform:none} }
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1>Rough Shelf <span>is it dry yet?</span></h1>
+  <p>A drying log for rough-turned bowls. Give each blank a number, weigh it now and then, and see which ones are still losing water and which have gone steady and are ready to finish-turn.</p>
+</div></header>
+
+<main class="wrap">
+  <div class="notice" id="exNote" hidden><span>This is an <b>example shelf</b>. Nothing here is saved; your own shelf is untouched.</span><button type="button" class="small" id="btnExOff">Back to my shelf</button></div>
+  <div class="notice" id="storeNote" hidden><span>This browser isn’t saving (private mode or storage blocked). Use a normal window or download a backup before you close it.</span></div>
+
+  <div class="cols">
+    <section class="panel" id="weighSec" aria-labelledby="weighH">
+      <div class="weighhead">
+        <h2 id="weighH">Weigh these</h2>
+        <div><label for="wDate">Weighed on</label><input type="date" id="wDate" class="on"></div>
+        <div><label for="unit">Unit</label><select id="unit"><option value="g">grams</option><option value="oz">ounces</option><option value="lb">pounds (2.75)</option></select></div>
+      </div>
+      <div class="chips" id="wShow" role="group" aria-label="List" style="margin:0 0 6px"><button type="button" class="small" data-ws="due" aria-pressed="true">Due now</button><button type="button" class="small" data-ws="all" aria-pressed="false">Whole shelf</button></div>
+      <ul class="due" id="dueList"></ul>
+      <div class="any">
+        <div><label for="anyCode">Blank no.</label><input id="anyCode" list="codeList" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+        <div><label for="anyW">Weight (<span class="uName">g</span>)</label><input id="anyW" inputmode="decimal" autocomplete="off"></div>
+        <button type="button" id="btnAny">Save</button>
+      </div>
+      <datalist id="codeList"></datalist>
+      <p class="hint" id="weighNote" aria-live="polite"></p>
+      <p class="hint">Scale shows lb and oz? Switch it to grams or ounces: finer steps, easier typing.</p>
+      <p class="hint">Weighing old Sharpie numbers in? Set <b>Weighed on</b> to that date, then type number and weight for each bowl.</p>
+      <div class="backup" id="backupNote" hidden></div>
+    </section>
+
+    <section class="panel" id="addSec" aria-labelledby="addH">
+      <h2 id="addH">Add a roughed blank</h2>
+      <div class="addgrid">
+        <div><label for="aCode">Number to write on it</label><input id="aCode" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+        <div><label for="aSp">Wood</label><input id="aSp" list="spList" placeholder="e.g. cherry" autocomplete="off"></div>
+        <div><label for="aDate">Roughed / first weighed on</label><input type="date" id="aDate"></div>
+        <div><label for="aW">First weight (<span class="uName">g</span>)</label><input id="aW" inputmode="decimal" autocomplete="off"></div>
+        <div class="wide"><label for="aNote">Notes (optional)</label><input id="aNote" placeholder="tree, where it came from, sealer, bag, shelf…" autocomplete="off"></div>
+      </div>
+      <datalist id="spList"></datalist>
+      <div class="row" style="margin-top:12px"><button type="button" class="primary" id="btnAdd">Add to shelf</button><span id="freeLeft" style="font-size:15px"></span></div>
+      <p class="hint" id="addNote" aria-live="polite"></p>
+      <p class="hint">Weigh it after sealing or waxing it. Already have weights written on your bowls? Add each blank with its <b>first</b> weight and date, then type the later ones in under <b>Weigh these</b>.</p>
+    </section>
+  </div>
+
+  <div class="shelfhead">
+    <h2 id="shelfH">Your shelf</h2>
+    <div class="chips" id="chips" role="group" aria-label="Show">
+      <button type="button" class="small" data-f="all" aria-pressed="true">All</button>
+      <button type="button" class="small" data-f="ready" aria-pressed="false">Steady</button>
+      <button type="button" class="small" data-f="drying" aria-pressed="false">Still drying</button>
+      <button type="button" class="small" data-f="done" aria-pressed="false">Finish-turned</button>
+    </div>
+  </div>
+  <div id="shelf"></div>
+  <div class="row" style="margin:14px 0 22px">
+    <button type="button" class="small" id="btnLabels">Print number labels</button>
+    <button type="button" class="small" id="btnBackup">Download backup</button>
+    <label class="btn small" style="margin:0;font-weight:400">Restore backup<input type="file" id="restoreIn" accept="application/json,.json" class="sr"></label>
+    <button type="button" class="small" id="btnCsv">Spreadsheet (CSV)</button>
+    <button type="button" class="small" id="btnExample">See an example shelf</button>
+    <button type="button" class="small" id="btnShare">Send this to a turning friend</button>
+  </div>
+
+  <section class="panel how" aria-labelledby="howH">
+    <h2 id="howH">When is “steady” steady enough?</h2>
+    <ol>
+      <li>Weigh the bowl right after roughing it and write its number on it.</li>
+      <li>Weigh it every week or two (twice a week at first if you like). A kitchen scale in grams is plenty.</li>
+      <li>Rough Shelf calls a bowl <b>steady</b> when its weight has changed less than <b><span id="rTxtP">0.5</span>%</b> over the last <b><span id="rTxtD">14</span> days</b>, after at least 3 weighings spread over <span id="rTxtS">28</span> days or more. That means it has stopped giving up water to your shop’s air, which is what “dry enough to finish-turn” means for most turners. Change the rule below (kiln or oven users: try 3 days).</li>
+      <li>A bowl that goes steady after losing less than 10% gets a <b>Check</b> tag instead: was it already part-dry when you roughed it? If it was green, it may still be wet inside (sealed, bagged, or a cold shop). Keep weighing.</li>
+      <li>Weight going <i>up</i> a little after a wet week is normal; the wood is taking water back from the air. And steady in a cold, damp shop is not steady in a warm house: give it a few weeks indoors before the final cuts.</li>
+    </ol>
+    <div class="row" style="align-items:end">
+      <div style="width:120px"><label for="setP">Less than (%)</label><input id="setP" inputmode="decimal"></div>
+      <div style="width:120px"><label for="setD">Over (days)</label><input id="setD" inputmode="numeric"></div>
+      <div style="width:150px"><label for="setE">Weigh every (days)</label><input id="setE" inputmode="numeric"></div>
+      <button type="button" class="small" id="btnSet">Save rule</button>
+    </div>
+    <p class="hint" id="setNote" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" id="proSec" aria-labelledby="proH"><div id="proBody"></div></section>
+</main>
+
+<footer>
+  <p><b>Rough Shelf.</b> Everything you type stays in this browser; nothing is uploaded. Download a backup now and then, and use it to move your shelf to another phone or computer. Pro is sold through Whop. Made by Sam at <a href="https://samsbench.com/?via=rs-footer">samsbench.com</a>.</p>
+  <p style="margin:10px 0 0">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p>
+</footer>
+
+<div class="sheet" id="sheet"></div>
+<dialog id="dlg" aria-labelledby="dlgH"><div class="dlg" id="dlgBody"></div></dialog>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script id="core">
+/* ---------- the model (pure; tests/test_core.js runs this block in node) ----------
+   Weights are stored in grams. Dates are 'YYYY-MM-DD' strings (the turner's own calendar day). */
+var RS = (function(){
+  var G_PER = {g:1, oz:28.349523125, lb:453.59237, kg:1000};
+  function dayNum(s){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s||''); if(!m) return NaN; return Math.round(Date.UTC(+m[1], +m[2]-1, +m[3]) / 864e5); }
+  function dayStr(n){ var d = new Date(n*864e5); return d.getUTCFullYear() + '-' + ('0'+(d.getUTCMonth()+1)).slice(-2) + '-' + ('0'+d.getUTCDate()).slice(-2); }
+  /* "1234", "1,234", "2.5", "3 lb 4 oz", "52oz", "1.2 kg", "980 g" -> grams (number) or null. A bare number is in `unit`. */
+  function parseWeight(s, unit){
+    s = String(s==null ? '' : s).trim().toLowerCase().replace(/(\d),(\d{3})(?!\d)/g, '$1$2').replace(/,/g, '.');
+    if(!s || /^-/.test(s)) return null;
+    /* a bare number after a bigger unit is the next smaller one: "3 lb 4" = 3 lb 4 oz, "1 kg 200" = 1,200 g; in lb mode "2 12" = 2 lb 12 oz */
+    var SMALLER = {lb:'oz', kg:'g'};
+    var re = /(\d+(?:\.\d+)?|\.\d+)\s*(kgs?|kilos?|kilograms?|grams?|gr|g|ounces?|oz|lbs?|pounds?|#)?/g, m, tot = 0, any = false, rest = s, prev = null;
+    while((m = re.exec(s))){
+      var u = m[2] || '', n = parseFloat(m[1]);
+      if(/^k/.test(u)) u = 'kg'; else if(/^g/.test(u)) u = 'g'; else if(/^o/.test(u)) u = 'oz'; else if(/^(l|p|#)/.test(u)) u = 'lb';
+      else u = prev ? SMALLER[prev] : unit;
+      if(!u || !G_PER[u] || !isFinite(n)) return null;
+      tot += n * G_PER[u]; any = true; rest = rest.replace(m[0], ''); prev = u;
+    }
+    if(!any || rest.replace(/\band\b|[+&\s]/g, '') !== '') return null;
+    return tot > 0 && tot < 1e6 ? tot : null;
+  }
+  function fmtW(g, unit){
+    if(g==null || !isFinite(g)) return '—';
+    if(unit==='oz') return (Math.round(g / G_PER.oz * 10) / 10).toLocaleString('en-US', {maximumFractionDigits:1}) + ' oz';
+    if(unit==='lb') return (Math.round(g / G_PER.lb * 100) / 100).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' lb';
+    return Math.round(g).toLocaleString('en-US') + ' g';
+  }
+  /* readings sorted by day, one per day (the later entry for a day wins) */
+  function series(b){
+    var by = {};
+    (b.w || []).forEach(function(r){ var n = dayNum(r.d); if(isFinite(n) && r.g > 0) by[n] = r.g; });
+    return Object.keys(by).map(Number).sort(function(a,b){ return a-b; }).map(function(n){ return {n:n, d:dayStr(n), g:by[n]}; });
+  }
+  /* Exponential fit w(t) = a + b*exp(-k t) by a grid over k with least squares for a, b. Returns null when it doesn't look like drying. */
+  function fit(pts){
+    if(pts.length < 4) return null;
+    var t0 = pts[0].n, span = pts[pts.length-1].n - t0;
+    if(span < 21) return null;
+    var best = null;
+    function tryK(k){
+      var sx=0, sy=0, sxx=0, sxy=0, n=pts.length;
+      pts.forEach(function(p){ var x = Math.exp(-k*(p.n-t0)); sx+=x; sy+=p.g; sxx+=x*x; sxy+=x*p.g; });
+      var den = n*sxx - sx*sx; if(Math.abs(den) < 1e-12) return;
+      var b = (n*sxy - sx*sy) / den, a = (sy - b*sx) / n;
+      if(!(b > 0 && a > 0)) return;
+      var sse = 0; pts.forEach(function(p){ var e = p.g - (a + b*Math.exp(-k*(p.n-t0))); sse += e*e; });
+      if(!best || sse < best.sse) best = {a:a, b:b, k:k, t0:t0, sse:sse};
+    }
+    var lo = Math.log(1/3000), hi = Math.log(1/2), i;
+    for(i = 0; i <= 160; i++) tryK(Math.exp(lo + (hi - lo) * i / 160));
+    for(var round = 0; round < 3 && best; round++){ var c = Math.log(best.k), w = (hi - lo) / 160 / Math.pow(20, round); for(i = -20; i <= 20; i++) tryK(Math.exp(c + w * i / 20)); }
+    if(!best) return null;
+    var rms = Math.sqrt(best.sse / pts.length), w0 = pts[0].g;
+    if(rms > 0.02 * w0) return null;                 /* readings too scattered to trust a curve */
+    if(best.a < 0.35 * w0) return null;              /* would mean it loses over 65%: not a believable end weight */
+    return best;
+  }
+  /* day on which the rule (less than p% change over D days) is first met on the fitted curve */
+  function readyDay(f, p, D){
+    var c = f.b * (1 - Math.exp(-f.k*D)), lim = p/100 * f.a;
+    if(c <= lim) return f.t0;
+    return f.t0 + Math.ceil(Math.log(c/lim) / f.k);
+  }
+  /* rule: {p: percent, d: days, every: days}; today: day number */
+  function span(d){ return Math.max(2*d, Math.min(28, 4*d)); }   /* 14-day window: 4 weeks of weighings; 3-day (kiln) window: 12 days */
+  function status(b, rule, today){
+    var s = series(b), out = {pts:s, n:s.length, start:null, now:null, lostPct:null, weekPct:null, change:null, state:'new', due:null, overdue:0, est:null, third:false};
+    if(b.done){ out.state = 'done'; }
+    if(!s.length){ return out; }
+    var first = s[0], last = s[s.length-1];
+    out.start = first.g; out.now = last.g; out.lastDay = last.n;
+    out.lostPct = (first.g - last.g) / first.g * 100;
+    out.third = out.lostPct >= 100/3;
+    if(s.length >= 2){
+      var prev = s[s.length-2], gap = last.n - prev.n;
+      out.weekPct = (prev.g - last.g) / first.g * 100 / gap * 7;
+    }
+    /* change over the window: compare with the latest reading at least rule.d days before the last one (either direction) */
+    function windowAt(k){ for(var i = k-1; i >= 0; i--){ if(s[k].n - s[i].n >= rule.d) return s[i]; } return null; }
+    function steadyAt(k){ var r = windowAt(k); return k >= 2 && r && s[k].n - s[0].n >= span(rule.d) && Math.abs(r.g - s[k].g) / s[k].g * 100 < rule.p; }
+    var ref = windowAt(s.length-1);
+    if(ref) out.change = (ref.g - last.g) / last.g * 100;
+    /* steady = the rule holds at two weighings in a row (one heavy or light reading can't call a wet bowl ready) */
+    function confirmedAt(k){ return k >= 3 && steadyAt(k) && steadyAt(k-1); }
+    var L = s.length-1, steady = confirmedAt(L), maybe = !steady && steadyAt(L);
+    if(steady) out.since = s[L-1].n;
+    else if(!maybe){ /* once steady, a wet or dry spell doesn't undo it unless it moves more than twice the limit again */
+      for(var j = L-1; j >= 3; j--){ if(confirmedAt(j)){ steady = Math.abs(s[j].g - last.g) / last.g * 100 < 2*rule.p; if(steady){ out.since = s[j-1].n; out.held = true; } break; } }
+    }
+    if(!b.done){
+      if(s.length < 2) out.state = 'new';
+      else if(steady) out.state = out.lostPct < 10 && !b.partdry ? 'check' : 'ready';
+      else if(maybe) out.state = 'confirm';
+      else if(out.weekPct != null && out.weekPct < 0) out.state = 'gaining';
+      else if(out.weekPct != null && out.weekPct < 1) out.state = 'slowing';
+      else out.state = 'drying';
+      if(out.state !== 'ready'){ out.due = last.n + rule.every; out.overdue = today - out.due; }
+      var f = fit(s);
+      if(f && out.state !== 'ready' && out.state !== 'check' && out.state !== 'confirm'){ var rd = Math.max(readyDay(f, rule.p, rule.d), first.n + span(rule.d)); if(rd - today <= 3*365) out.est = Math.max(rd, today); }
+    }
+    return out;
+  }
+  function nextCode(blanks){
+    var max = 0; (blanks||[]).forEach(function(b){ var m = /(\d+)\s*$/.exec(b.code||''); if(m) max = Math.max(max, +m[1]); });
+    return String(max + 1);
+  }
+  function normCode(c){ return String(c==null?'':c).trim().replace(/\s+/g, ' ').slice(0, 12); }
+  function sameCode(a, b){ return normCode(a).toLowerCase().replace(/^#/, '') === normCode(b).toLowerCase().replace(/^#/, ''); }
+  function csvCell(v){ var num = typeof v==='number'; v = String(v==null?'':v); if(!num && /^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }
+  return {G_PER:G_PER, dayNum:dayNum, dayStr:dayStr, parseWeight:parseWeight, fmtW:fmtW, series:series, fit:fit, readyDay:readyDay, span:span, status:status, nextCode:nextCode, normCode:normCode, sameCode:sameCode, csvCell:csvCell};
+})();
+if(typeof module !== 'undefined') module.exports = RS;
+</script>
+
+<script>
+(function(){
+'use strict';
+/* ---------- config ---------- */
+var SITE = 'https://samsbench.com/bowl-dry/';
+var APP_KEY = 'bowl-dry';
+var CHECKOUT = 'https://whop.com/checkout/plan_in0tdtCMrLKRu';   // $12 one-time (suggested price, awaiting user review), with ?a=<affiliate>
+var CHECKOUT_HOME = 'https://whop.com/checkout/ch_XzsFR5TNFh4esUt/';   // same plan, returns to samsbench.com/bowl-dry/?bought=1
+var WHOP_PAGE = 'https://whop.com/rough-shelf-pro/';
+var VERIFY = 'https://app-bizz-api.whop.site/api/verify';
+var PRICE = '$12';
+var FREE_N = 10;                                             // blanks on the shelf (not finish-turned) without Pro
+var GC_CODE = 'bowldry';
+var KEY = 'rs.shelf.v1', PROKEY = 'rs.pro', SRCKEY = 'rs.src', OWNKEY = 'rs.own', ONCEKEY = 'rs.once', SHAREKEY = 'rs.share', OUTKEY = 'rs.outbox';
+var D14 = 14*864e5, D60 = 60*864e5;
+
+/* gift codes are checked by app-bizz-api (fingerprints are not in this page) */
+var GIFT_OK = {};
+function giftAsk(h){ return fetch(VERIFY, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('bad reply'); GIFT_OK[h] = !!j.valid; return GIFT_OK[h]; }); }
+
+/* ---------- helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function lsGet(k, d){ try{ var t = localStorage.getItem(k); return t ? JSON.parse(t) : d; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+function say(t){ $('live').textContent=''; setTimeout(function(){ $('live').textContent=t; },30); }
+function pad(n){ return (n<10?'0':'') + n; }
+function todayStr(){ var d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function today(){ return RS.dayNum(todayStr()); }
+function fmtDay(n, withYear){ if(!isFinite(n)) return '—'; var o = {month:'short', day:'numeric', timeZone:'UTC'}; if(withYear !== false) o.year = 'numeric'; return new Date(n*864e5).toLocaleDateString('en-US', o); }
+function ago(n){ var d = today() - n; return d<=0 ? 'today' : d===1 ? 'yesterday' : d < 60 ? d + ' days ago' : fmtDay(n); }
+function pct(x, dp){ if(x==null || !isFinite(x)) return '—'; var r = x.toFixed(dp==null?1:dp); return (r==='-0.0'?'0.0':r) + '%'; }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* ---------- measuring (GoatCounter) ----------
+   ?via=<code> is remembered for 60 days and every event is also counted as "<event>.<code>".
+   A pass-on link ?via=X-s counts "via-X-s" only when this browser really starts a shelf (and never came in on X itself). */
+var Q = new URLSearchParams(location.search);
+var VIA = (Q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30);
+var SELFTEST = /^selftest/.test(VIA);
+function okDay(d){ return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= '1990-01-01' && RS.dayStr(RS.dayNum(d)) === d; }
+var OWN = SELFTEST ? [] : lsGet(OWNKEY, []); if(!Array.isArray(OWN)) OWN = [];
+var VIA_S = /^(.*)-s$/.exec(VIA), MYSELF = !!(VIA_S && OWN.indexOf(VIA_S[1]) >= 0);   /* a recipient opening their own pass-on link */
+var SRC = (function(){
+  if(SELFTEST) return VIA;
+  if(VIA && !MYSELF){ lsSet(SRCKEY, {v:VIA, t:Date.now()}); return VIA; }
+  if(MYSELF) return VIA_S[1];
+  var r = lsGet(SRCKEY, null); return r && r.v && Date.now() - r.t < D60 ? String(r.v).replace(/[^a-z0-9-]/g, '').slice(0, 30) : '';
+})();
+/* Counts go out one at a time, 700 ms apart (GoatCounter drops more than ~4 a second). Every event waits in an outbox kept in
+   localStorage until it has really been handed to count.js, so leaving the page early doesn't lose it: the next visit sends it. */
+var TAB = Math.random().toString(36).slice(2, 8), GCQ = [], GCBUSY = false, GCLAST = 0, GCREADY = false;
+var D3 = 3*864e5, HBKEY = 'rs.hb';
+function outbox(){ var o = lsGet(OUTKEY, []); return Array.isArray(o) ? o.filter(function(x){ return x && x.n && x.id && Date.now() - x.t < D3; }) : []; }   /* older than 3 days: dropped */
+function outSet(o){ lsSet(OUTKEY, o.slice(-200)); }
+/* each open tab stamps a heartbeat; events of a tab that stopped beating (closed) are taken over by a live tab, never by age alone */
+function beat(dead){ if(SELFTEST) return; var h = lsGet(HBKEY, {}); if(!h || typeof h !== 'object') h = {}; Object.keys(h).forEach(function(k){ if(Date.now() - h[k] > 864e5) delete h[k]; }); h[TAB] = dead ? 0 : Date.now(); lsSet(HBKEY, h); }
+function claimOrphans(){
+  if(SELFTEST) return;
+  var h = lsGet(HBKEY, {}) || {}, o = outbox(), mine = [];
+  o.forEach(function(x){ if(x.tab !== TAB && !(h[x.tab] && Date.now() - h[x.tab] < 8000)){ x.tab = TAB; mine.push(x); } });
+  if(mine.length){ outSet(o); mine.forEach(function(x){ x.kept = true; GCQ.push(x); }); if(!GCBUSY) gcDrain(); }
+}
+function gcDrain(){
+  if(!GCQ.length){ GCBUSY = false; return; } GCBUSY = true;
+  if(!GCREADY){ setTimeout(gcDrain, 400); return; }
+  var wait = GCLAST + 700 - Date.now(); if(wait > 0){ setTimeout(gcDrain, wait); return; }
+  var it = GCQ.shift();
+  if(it.id && it.kept && !SELFTEST){   /* still ours in the outbox? (another tab may have taken it, or it expired) */
+    var o = outbox(), mine = o.filter(function(x){ return x.id === it.id && x.tab === TAB; }).length;
+    if(!mine){ setTimeout(gcDrain, 0); return; }
+    outSet(o.filter(function(x){ return x.id !== it.id; }));
+  }
+  try{ if(it.pv) window.goatcounter.count(); else window.goatcounter.count({path:it.n, title:it.n, event:true}); }catch(e){}
+  GCLAST = Date.now();
+  setTimeout(gcDrain, 700);
+}
+function gcPush(n){
+  if(!GC_CODE) return;
+  var it = {n:n, id:TAB + '.' + Math.random().toString(36).slice(2, 8), t:Date.now(), tab:TAB};
+  if(!SELFTEST){ var o = outbox(); o.push(it); outSet(o); it.kept = outbox().some(function(x){ return x.id === it.id; }); }   /* storage blocked: not kept, just send it */
+  GCQ.push(it); if(!GCBUSY) gcDrain();
+}
+function track(name, plain){ try{
+  if(SELFTEST) return;                         /* the self-test sends its own list, suffixed only */
+  if(EX && !/^(example|pro-view|buy-click|pro-unlocked|pro-gift|pro-notfound|gift-)/.test(name)) return;   /* nothing done on the example shelf counts, except buying */
+  gcPush(name); if(SRC && !plain) gcPush(name + '.' + SRC);
+}catch(e){} }
+function onceGet(){ var o = lsGet(ONCEKEY, {}); return o && typeof o === 'object' ? o : {}; }
+var ONCE = onceGet();
+function trackOnce(name, plain){
+  if(EX || SELFTEST) return false;
+  ONCE = Object.assign({}, onceGet(), ONCE);   /* another tab may have counted it already */
+  if(ONCE[name]) return false;
+  ONCE[name] = Date.now(); lsSet(ONCEKEY, ONCE); track(name, plain); return true;
+}
+var FUNNEL_EV = ['tool-start','blank-add','weigh','weigh-2','weigh-later','status-seen','ready-seen','return-visit','returned','example','labels-print','csv','backup','restore','share-copy','detail-open','pro-view','pro-limit','pro-est-lock','buy-click','bought-return','pro-unlocked','pro-notfound','pro-gift'];
+
+/* ---------- state ---------- */
+function blank(){ return {v:1, unit:'g', rule:{p:0.5, d:14, every:7}, blanks:[], visit:'', backupAt:0}; }
+function cleanState(s){
+  var o = blank(); if(!s || typeof s !== 'object') return o;
+  if(['g','oz','lb'].indexOf(s.unit) >= 0) o.unit = s.unit;
+  var r = s.rule || {}; var p = +r.p, d = Math.round(+r.d), e = Math.round(+r.every);
+  if(p > 0 && p <= 10) o.rule.p = p; if(d >= 3 && d <= 120) o.rule.d = d; if(e >= 1 && e <= 120) o.rule.every = e;
+  o.visit = typeof s.visit === 'string' ? s.visit : '';
+  o.backupAt = +s.backupAt > 0 ? +s.backupAt : 0;
+  o.blanks = (Array.isArray(s.blanks) ? s.blanks : []).filter(function(b){ return b && typeof b === 'object' && typeof b.id === 'string'; }).map(function(b){
+    return {id:b.id.slice(0,40), code:RS.normCode(b.code), sp:String(b.sp||'').slice(0,60), roughed:okDay(b.roughed) ? b.roughed : '', created:okDay(b.created) ? b.created : todayStr(), partdry:!!b.partdry, note:String(b.note||'').slice(0,400), done:!!b.done, doneOn:okDay(b.doneOn) ? b.doneOn : '',
+      w:(Array.isArray(b.w) ? b.w : []).filter(function(r){ return r && okDay(r.d) && +r.g > 0 && +r.g < 1e6; }).map(function(r){ return {d:r.d, g:+r.g}; }).slice(0, 2000)};
+  });
+  return o;
+}
+var S = cleanState(lsGet(KEY, null));
+var MINE = null, EX = false, STORE_OK = true, FILTER = 'all', OPEN = null;
+function save(){ if(EX || SELFTEST) return true; STORE_OK = lsSet(KEY, S); $('storeNote').hidden = STORE_OK; return STORE_OK; }
+function active(){ return S.blanks.filter(function(b){ return !b.done; }); }
+function byId(id){ return S.blanks.filter(function(b){ return b.id === id; })[0] || null; }
+function byCode(c){ return S.blanks.filter(function(b){ return RS.sameCode(b.code, c); }); }
+function st(b){ return RS.status(b, S.rule, today()); }
+
+/* ---------- Pro ---------- */
+var PRO = lsGet(PROKEY, null); if(!PRO || typeof PRO !== 'object') PRO = {email:''};
+function isPro(){ return !!(PRO.email || PRO.gift); }
+function sha256hex(str){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function(b){ return Array.prototype.map.call(new Uint8Array(b), function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }); }
+function affCode(){
+  var a = (Q.get('a') || '').replace(/[^A-Za-z0-9_.-]/g,'').slice(0,40);
+  try{ if(a) localStorage.setItem('rs.aff', a); else a = localStorage.getItem('rs.aff') || ''; }catch(e){}
+  return a;
+}
+function buyUrl(){ var a = affCode(); return a ? CHECKOUT + '?a=' + encodeURIComponent(a) : CHECKOUT_HOME; }
+function verifyEmail(email){ return fetch(VERIFY, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({app:APP_KEY, email:email})}).then(function(r){ return r.json(); }); }
+
+/* ---------- drawing ---------- */
+var COL = {new:'st-new', drying:'st-drying', slowing:'st-slowing', gaining:'st-drying', confirm:'st-check', ready:'st-ready', check:'st-check', done:'st-done'};
+var WORD = {new:'Weighed once', drying:'Drying', slowing:'Slowing', gaining:'Took on water', confirm:'Weigh again', ready:'Steady', check:'Check', done:'Finish-turned'};
+function lostTxt(x){ return x != null && x < -0.05 ? 'gained ' + pct(-x) : 'lost ' + pct(Math.max(0, x)); }
+var WSHOW = 'due';
+function curve(o, w, h, big){
+  var pts = o.pts; if(!pts.length) return '';
+  var t0 = pts[0].n, t1 = Math.max(pts[pts.length-1].n, t0 + 14), lo = 60, hi = 100;
+  pts.forEach(function(p){ lo = Math.min(lo, p.g / pts[0].g * 100 - 2); hi = Math.max(hi, p.g / pts[0].g * 100 + 1); });
+  var L = big ? 44 : 2, R = big ? 10 : 4, T = big ? 10 : 4, B = big ? 26 : 4;
+  function X(n){ return L + (n - t0) / (t1 - t0) * (w - L - R); }
+  function Y(v){ return T + (hi - v) / (hi - lo) * (h - T - B); }
+  var s = '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Weight as a percent of the first weighing, '+pts.length+' weighings">';
+  var y3 = Y(100*2/3);
+  if(y3 > T && y3 < h - B) s += '<line x1="'+L+'" x2="'+(w-R)+'" y1="'+y3+'" y2="'+y3+'" stroke="#a35c12" stroke-width="1" stroke-dasharray="4 4"/>' + (big ? '<text x="'+(w-R)+'" y="'+(y3-4)+'" text-anchor="end" font-size="12" fill="#a35c12">a third lost (rough guide; varies by wood)</text>' : '');
+  if(big){
+    [hi, (hi+lo)/2, lo].forEach(function(v){ s += '<text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="12" fill="#4b3f33">'+Math.round(v)+'%</text>'; });
+    s += '<text x="'+L+'" y="'+(h-6)+'" font-size="12" fill="#4b3f33">'+esc(fmtDay(t0))+'</text><text x="'+(w-R)+'" y="'+(h-6)+'" text-anchor="end" font-size="12" fill="#4b3f33">'+esc(fmtDay(t1))+'</text>';
+    s += '<line x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+(h-B)+'" stroke="#cdbfa8"/>';
+  }
+  var d = pts.map(function(p, i){ return (i?'L':'M') + X(p.n).toFixed(1) + ' ' + Y(p.g/pts[0].g*100).toFixed(1); }).join(' ');
+  var c = o.state === 'ready' ? '#2f6b35' : o.state === 'slowing' ? '#a35c12' : o.state === 'done' ? '#5b5148' : '#2b5d8a';
+  s += '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+(big?2.5:2)+'" stroke-linejoin="round"/>';
+  pts.forEach(function(p, i){ if(big || i === pts.length-1) s += '<circle cx="'+X(p.n).toFixed(1)+'" cy="'+Y(p.g/pts[0].g*100).toFixed(1)+'" r="'+(big?3.5:3)+'" fill="'+c+'"/>'; });
+  return s + '</svg>';
+}
+function statusLine(o){
+  if(o.state === 'done') return 'Finish-turned';
+  if(o.state === 'new') return 'Weigh it again to see it drying';
+  if(o.state === 'ready') return o.held ? 'Steady since ' + fmtDay(o.since, false) : 'Steady: under ' + S.rule.p + '% in ' + S.rule.d + ' days';
+  if(o.state === 'check') return o.lostPct < 0.05 ? 'Steady, but it hasn’t lost any weight: check it' : 'Steady, but it has only ' + lostTxt(o.lostPct) + ': check it';
+  if(o.state === 'confirm') return 'Looks steady: weigh once more to confirm';
+  if(o.state === 'gaining') return 'Took on water from the air lately';
+  return 'Losing ' + pct(o.weekPct) + ' a week';
+}
+function renderDue(){
+  var t = today(), byNum = function(a, b){ return String(a.b.code).localeCompare(String(b.b.code), 'en-US', {numeric:true}); };
+  var rows = active().map(function(b){ return {b:b, o:st(b)}; });
+  if(WSHOW === 'all') rows.sort(byNum);
+  else rows = rows.filter(function(x){ return x.o.due != null && x.o.due <= t + 1; }).sort(function(a, b){ return a.o.due - b.o.due || byNum(a, b); });
+  Array.prototype.forEach.call($('wShow').children, function(c){ c.setAttribute('aria-pressed', String(c.getAttribute('data-ws') === WSHOW)); });
+  var h = '';
+  rows.forEach(function(x){
+    var b = x.b, o = x.o, late = o.overdue >= 3;
+    h += '<li><span class="code'+(b.code.length>4?' long':'')+'" title="'+esc(b.code)+'">'+esc(b.code)+'</span><span class="what"><b>'+esc(b.sp || 'Blank')+'</b><br>'+esc(RS.fmtW(o.now, S.unit))+' '+esc(ago(o.lastDay))
+      + (late ? ' · <span class="late">'+o.overdue+' days late</span>' : '') + (o.state === 'ready' ? ' · steady' : '') + '</span>'
+      + '<input data-w="'+esc(b.id)+'" inputmode="decimal" autocomplete="off" aria-label="New weight for '+esc(b.code)+' in '+S.unit+'" placeholder="'+esc(S.unit)+'">'
+      + '<button type="button" class="small" data-save="'+esc(b.id)+'">Save</button></li>';
+  });
+  if(!rows.length){
+    var act = active();
+    if(!act.length) h = '<li class="empty">Nothing on the shelf yet. Add your first roughed blank, or <button type="button" class="link" data-ex="1">look at an example shelf</button>.</li>';
+    else {
+      var nx = act.map(function(b){ return st(b).due; }).filter(function(d){ return d != null; }).sort(function(a,b){ return a-b; })[0];
+      h = '<li class="empty">Nothing due today.' + (nx != null ? ' Next weighing: ' + esc(fmtDay(nx, false)) + '.' : ' Everything on the shelf is steady.') + ' You can still weigh any blank below.</li>';
+    }
+  }
+  $('dueList').innerHTML = h;
+  var bn = $('backupNote'), days = S.backupAt ? Math.floor((Date.now() - S.backupAt) / 864e5) : null;
+  if(!EX && S.blanks.length && (days == null || days >= 14)){
+    bn.hidden = false;
+    bn.innerHTML = (days == null ? 'No backup yet.' : 'Last backup ' + days + ' days ago.') + ' Your shelf lives only in this browser; clearing it or a new phone loses it. <button type="button" class="small" data-bk="1">Download backup</button>'
+      + (/iP(hone|ad|od)/.test(navigator.userAgent) && !navigator.standalone ? ' On iPhone, Safari can clear a site’s data after about a week without a visit: tap Share, then <b>Add to Home Screen</b>, and open it from there.' : '');
+  } else bn.hidden = true;
+  $('codeList').innerHTML = active().map(function(b){ return '<option value="'+esc(b.code)+'">'+esc(b.sp)+'</option>'; }).join('');
+}
+function renderShelf(){
+  var rows = S.blanks.map(function(b){ return {b:b, o:st(b)}; });
+  var counts = {all:rows.length, ready:0, drying:0, done:0};
+  rows.forEach(function(x){ if(x.o.state==='ready' || x.o.state==='check') counts.ready++; else if(x.o.state==='done') counts.done++; else counts.drying++; });
+  var vis = rows.filter(function(x){ return FILTER==='all' ? true : FILTER==='ready' ? (x.o.state==='ready' || x.o.state==='check') : FILTER==='done' ? x.o.state==='done' : (x.o.state!=='ready' && x.o.state!=='check' && x.o.state!=='done'); });
+  var rank = {ready:0, check:1, confirm:2, slowing:3, gaining:4, drying:5, new:6, done:7};
+  vis.sort(function(a, b){ return rank[a.o.state] - rank[b.o.state] || String(a.b.code).localeCompare(String(b.b.code), 'en-US', {numeric:true}); });
+  Array.prototype.forEach.call($('chips').children, function(c){ var f = c.getAttribute('data-f'); c.setAttribute('aria-pressed', String(f===FILTER)); c.textContent = {all:'All', ready:'Steady', drying:'Still drying', done:'Finish-turned'}[f] + ' (' + counts[f] + ')'; });
+  $('shelfH').textContent = EX ? 'Example shelf' : 'Your shelf';
+  if(!rows.length){ $('shelf').innerHTML = '<div class="shelfempty">Your roughed blanks will hang here as tags, each with its own drying curve.</div>'; return; }
+  if(!vis.length){ $('shelf').innerHTML = '<div class="shelfempty">None here right now.</div>'; return; }
+  $('shelf').innerHTML = '<div class="tags">' + vis.map(function(x){
+    var b = x.b, o = x.o;
+    return '<button type="button" class="tagcard" data-open="'+esc(b.id)+'" aria-label="Blank '+esc(b.code)+', '+esc(b.sp)+', '+esc(WORD[o.state])+'">'
+      + '<span class="stamp '+COL[o.state]+'">'+esc(WORD[o.state])+'</span>'
+      + '<span class="c'+(b.code.length>6?' long':'')+'">'+esc(b.code)+'</span><span class="sp">'+esc(b.sp || 'Unnamed wood')+'</span>'
+      + '<span class="meta">'+(b.roughed ? 'Roughed '+esc(fmtDay(RS.dayNum(b.roughed)))+' · ' : '')+o.n+' weighing'+(o.n===1?'':'s')+'</span>'
+      + curve(o, 240, 58, false)
+      + '<span class="big"><span>'+(o.lostPct < -0.05 ? 'Gained <b>'+esc(pct(-o.lostPct)) : 'Lost <b>'+esc(pct(Math.max(0, o.lostPct))))+'</b></span><span>'+esc(RS.fmtW(o.now, S.unit))+'</span></span>'
+      + '<span class="meta">'+esc(statusLine(o))+(o.est && isPro() ? ' · steady about '+esc(fmtDay(o.est)) : '')+'</span>'
+      + '</button>';
+  }).join('') + '</div>';
+}
+function renderFree(){
+  var n = active().length;
+  $('freeLeft').textContent = isPro() ? '' : (EX ? '' : 'Free: ' + n + ' of ' + FREE_N + ' blanks on the shelf (finished ones don’t count).');
+  $('aCode').placeholder = RS.nextCode(S.blanks);
+}
+function renderPro(){
+  var h;
+  if(!isPro()){
+    var bought = Q.get('bought') === '1';
+    h = '<div class="pro"><div><h2 id="proH">Pro: the whole shelf, and a date to look forward to</h2>'
+      + '<p>Everything above is free for up to '+FREE_N+' blanks at a time. Pro is for turners with a full shelf.</p>'
+      + '<ul><li><b>Unlimited blanks</b> (free: '+FREE_N+' on the shelf at once; finish-turned ones never count)</li>'
+      + '<li><b>When will it be steady?</b> After 4 weighings over three weeks or more, Rough Shelf fits that bowl’s own drying curve and estimates the date it goes steady</li></ul>'
+      + '<p>Backups and the spreadsheet export are free: it’s your data.</p></div>'
+      + '<div><div class="price">'+PRICE+'</div><p style="margin:4px 0 12px">once. No subscription. Paid through Whop.</p>'
+      + '<p><a class="btn primary" href="'+esc(buyUrl())+'" target="_blank" rel="noopener" data-buy="1">Get Pro for '+PRICE+'</a></p>'
+      + (bought ? '<p><b>Thanks for buying!</b> Enter the email you paid with to unlock.</p>' : '')
+      + '<label for="proEmail" style="margin-top:14px">Already bought? Enter the email you paid with, or a gift code</label>'
+      + '<div class="row"><input type="text" id="proEmail" autocomplete="email" autocapitalize="off" spellcheck="false" style="flex:1 1 200px"><button type="button" id="btnUnlock">Unlock</button></div>'
+      + '<p id="proNote" aria-live="polite" style="margin:8px 0 0"></p></div></div>';
+  } else {
+    h = '<div class="pro"><div><h2 id="proH">Pro is unlocked</h2><p>On this browser'+(PRO.email ? ', for '+esc(PRO.email) : ' with a gift code')+'. Thank you. On a new phone, type the same email or code under Pro.</p></div>'
+      + '<div><p><b>Know other turners?</b> Recommend Rough Shelf and earn 50% of each sale through Whop’s affiliate program: <a href="'+WHOP_PAGE+'" target="_blank" rel="noopener">get your link on Whop</a>.</p></div></div>';
+  }
+  $('proBody').innerHTML = h;
+}
+function renderRule(){ $('rTxtP').textContent = S.rule.p; $('rTxtD').textContent = S.rule.d; $('rTxtS').textContent = RS.span(S.rule.d); $('setP').value = S.rule.p; $('setD').value = S.rule.d; $('setE').value = S.rule.every; }
+function renderAll(){
+  $('unit').value = S.unit; Array.prototype.forEach.call(document.querySelectorAll('.uName'), function(e){ e.textContent = S.unit; });
+  $('exNote').hidden = !EX;
+  renderDue(); renderShelf(); renderFree(); renderPro(); renderRule();
+  $('spList').innerHTML = Array.from(new Set(S.blanks.map(function(b){ return b.sp; }).filter(Boolean).concat(['Cherry','Walnut','Maple','Oak','Ash','Box elder','Elm','Sycamore','Birch','Apple','Pear','Olive','Myrtle','Madrone','Mesquite','Spalted maple','Holly','Beech']))).slice(0, 60).map(function(s){ return '<option value="'+esc(s)+'">'; }).join('');
+  if(OPEN) openDetail(OPEN, true);
+}
+
+/* ---------- detail ---------- */
+function openDetail(id, refresh){
+  var b = byId(id); if(!b){ closeDlg(); return; }
+  OPEN = id; var o = st(b);
+  var rows = o.pts.map(function(p, i){
+    var prev = o.pts[i-1];
+    var dl = prev ? (prev.g - p.g) / prev.g * 100 : null;
+    return '<tr><td>'+esc(fmtDay(p.n))+'</td><td>'+esc(RS.fmtW(p.g, S.unit))+'</td><td>'+(dl == null ? '—' : esc((dl < -0.05 ? '+' + pct(-dl) : '−' + pct(Math.max(0, dl)))))+'</td><td>'+esc(pct((o.start - p.g)/o.start*100))+'</td><td><button type="button" class="small" data-delw="'+p.d+'" aria-label="Delete the '+esc(fmtDay(p.n))+' weighing">Delete</button></td></tr>';
+  }).reverse().join('');
+  var est = '';
+  if(o.state !== 'done' && o.state !== 'ready' && o.state !== 'check' && o.state !== 'confirm'){
+    if(o.est){
+      est = isPro() ? '<div class="estimate">From this bowl’s own curve so far, it should go steady around <b>'+esc(fmtDay(o.est))+'</b>. A guess, not a promise: keep weighing and it updates.</div>'
+        : '<div class="estimate lock">Pro estimates the date this bowl goes steady from its own curve. <button type="button" class="link" data-goPro="1">See Pro</button></div>';
+      if(!isPro() && !refresh) track('pro-est-lock');
+    } else if(o.n >= 2) est = '<div class="estimate lock">'+(isPro() ? 'An estimated steady date shows' : 'Pro shows an estimated steady date')+' after 4 weighings spread over three weeks or more, once the curve looks like drying.</div>';
+  } else if(o.state === 'ready') est = o.held ? '<div class="estimate">Went steady on '+esc(fmtDay(o.since))+' and has stayed within '+(2*S.rule.p)+'% of that weight since (wood moves a little with the weather). Ready to finish-turn by your rule.</div>'
+    : '<div class="estimate">Steady: it changed '+esc(pct(Math.abs(o.change), 2))+' over the last '+S.rule.d+'+ days. Ready to finish-turn by your rule.</div>';
+  if(o.state === 'check') est = '<div class="estimate lock">Its weight has gone steady, but it has '+(o.lostPct < 0.05 ? 'not lost any weight' : 'only '+esc(lostTxt(o.lostPct)))+'. Was it already part-dry when you roughed it? If it was green, it may still be wet inside (sealed, bagged, or a cold shop). Keep weighing. <button type="button" class="link" id="btnPartDry">It was part-dry: call it steady</button></div>' + est;
+  if(o.state === 'confirm') est = '<div class="estimate lock">Its last weighing meets your rule. Weigh it once more to confirm: one heavy or light reading (a paper bag, a damp day) shouldn’t call a bowl dry.</div>' + est;
+  var h = '<h3 id="dlgH">'+esc(b.code)+'</h3><p class="sub"><b>'+esc(b.sp || 'Unnamed wood')+'</b>'+(b.roughed ? ' · roughed '+esc(fmtDay(RS.dayNum(b.roughed))) : '')+' · <span class="'+COL[o.state]+'" style="font-weight:700">'+esc(WORD[o.state])+'</span></p>'
+    + curve(o, 640, 220, true)
+    + '<div class="facts"><div><b>'+esc(pct(Math.abs(o.lostPct)))+'</b><span>'+(o.lostPct < -0.05 ? 'gained' : 'lost')+' since first weighing</span></div><div><b>'+esc(o.weekPct==null ? '—' : pct(o.weekPct))+'</b><span>a week, lately</span></div><div><b>'+esc(o.change==null ? '—' : pct(o.change, 2))+'</b><span>change over the last '+S.rule.d+'+ days</span></div>'
+    + '<div><b>'+esc(RS.fmtW(o.start, S.unit))+'</b><span>first weight</span></div><div><b>'+esc(RS.fmtW(o.now, S.unit))+'</b><span>now</span></div><div><b>'+(o.due!=null ? esc(fmtDay(o.due, false)) : '—')+'</b><span>next weighing</span></div></div>'
+    + est
+    + '<div class="row" style="align-items:end;margin:10px 0"><div style="width:160px"><label for="dD">Add a weighing on</label><input type="date" id="dD" value="'+todayStr()+'"></div><div style="width:130px"><label for="dW">Weight ('+S.unit+')</label><input id="dW" inputmode="decimal" autocomplete="off"></div><button type="button" id="btnAddW">Add</button></div>'
+    + '<p class="hint" id="dNote" aria-live="polite"></p>'
+    + '<div class="tablewrap"><table><thead><tr><th>Date</th><th>Weight</th><th>Change</th><th>Lost total</th><th><span class="sr">Delete</span></th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+    + '<details><summary>Edit this blank</summary><div class="addgrid" style="margin-top:10px"><div><label for="eCode">Number</label><input id="eCode" value="'+esc(b.code)+'"></div><div><label for="eSp">Wood</label><input id="eSp" list="spList" value="'+esc(b.sp)+'"></div><div><label for="eR">Roughed on</label><input type="date" id="eR" value="'+esc(b.roughed)+'"></div><div class="wide"><label for="eN">Notes</label><textarea id="eN" rows="2">'+esc(b.note)+'</textarea></div></div>'
+    + '<div class="row" style="margin-top:10px"><button type="button" class="small" id="btnEdit">Save changes</button><button type="button" class="small" id="btnDel" style="border-color:var(--warn);color:var(--warn)">Delete this blank</button></div></details>'
+    + (b.note ? '<p style="margin:10px 0 0"><b>Notes:</b> '+esc(b.note)+'</p>' : '')
+    + '<div class="dlgbar"><button type="button" id="btnDone">'+(b.done ? 'Put it back on the shelf' : 'I finish-turned it')+'</button><button type="button" class="small" id="btnLab1">Print its label</button><button type="button" class="primary" id="btnClose">Close</button></div>';
+  $('dlgBody').innerHTML = h;
+  var d = $('dlg'); if(!d.open){ if(d.showModal) d.showModal(); else d.setAttribute('open', ''); track('detail-open'); var hh = $('dlgH'); if(hh){ hh.setAttribute('tabindex', '-1'); hh.focus(); } }
+}
+function closeDlg(){ OPEN = null; var d = $('dlg'); if(d.open){ if(d.close) d.close(); else d.removeAttribute('open'); } }
+$('dlg').addEventListener('close', function(){ OPEN = null; });
+
+/* ---------- actions ---------- */
+function afterWeigh(b, day){
+  track('weigh');
+  var o = st(b);
+  if(o.n >= 2){ trackOnce('weigh-2'); trackOnce('status-seen'); }
+  if(o.n >= 2 && day === todayStr() && b.created && todayStr() > b.created) trackOnce('weigh-later');   /* came back on a later day and weighed */
+  if(o.state === 'ready') trackOnce('ready-seen');
+}
+function putWeight(b, day, g){
+  b.w = b.w.filter(function(r){ return r.d !== day; }); b.w.push({d:day, g:g < 100 ? Math.round(g*100)/100 : Math.round(g*10)/10});
+  b.w.sort(function(x, y){ return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; });
+}
+/* the weight the user meant, or null (after any question). A kitchen scale in kg shows "1.250": on a gram shelf that is 1,250 g. */
+function readW(raw, say){
+  var t = String(raw==null?'':raw).trim();
+  if(S.unit === 'g' && /^\d{1,2}\.\d{3}$/.test(t)) t = t.replace('.', '');
+  var g = RS.parseWeight(t, S.unit);
+  if(g == null){ say('Type a weight, like ' + (S.unit === 'g' ? '1250' : S.unit === 'oz' ? '44' : '2.75') + '.'); return null; }
+  if(g < 50 && !confirm(RS.fmtW(g, S.unit) + ' is very light for a bowl blank. Save it?')) return null;
+  return g;
+}
+function weighDay(){ var v = $('wDate').value; return okDay(v) ? v : todayStr(); }
+function weighNote(t){ $('weighNote').textContent = t; }
+/* one way in for every weighing (due list, weigh-any, the tag's dialog) */
+function commitWeight(b, day, raw, out){
+  if(!okDay(day)){ out('Pick the date you weighed it.'); return false; }
+  if(day > todayStr()){ out('That date is in the future.'); return false; }
+  var g = readW(raw, out); if(g == null) return false;
+  var o = st(b);
+  if(o.start && (g > o.start * 1.6 || g < o.start * 0.25) && !confirm(b.code + ': ' + RS.fmtW(g, S.unit) + ' is far from its first weight (' + RS.fmtW(o.start, S.unit) + '). Save it anyway?')) return false;
+  var same = b.w.filter(function(r){ return r.d === day; })[0];
+  if(same && Math.abs(same.g - g) >= 0.5 && !confirm(b.code + ' already has ' + RS.fmtW(same.g, S.unit) + ' on ' + fmtDay(RS.dayNum(day)) + '. Replace it with ' + RS.fmtW(g, S.unit) + '?')) return false;
+  putWeight(b, day, g);
+  if(!save()){ out('Couldn’t save: this browser blocks storage.'); return false; }
+  afterWeigh(b, day);
+  var o2 = st(b);
+  out(b.code + ' saved: ' + RS.fmtW(g, S.unit) + (day !== todayStr() ? ' on ' + fmtDay(RS.dayNum(day)) : '') + ', ' + lostTxt(o2.lostPct) + ' so far' + (o2.state === 'ready' ? '. It’s steady!' : '.'));
+  return true;
+}
+function inputFor(id){ var r = null; Array.prototype.forEach.call(document.querySelectorAll('#dueList input[data-w]'), function(i){ if(!r && i.getAttribute('data-w') === id) r = i; }); return r; }
+function saveWeigh(b, raw, focusNext){
+  var nextId = null;
+  if(focusNext){ var ins = Array.prototype.slice.call(document.querySelectorAll('#dueList input[data-w]')), at = ins.map(function(i){ return i.getAttribute('data-w'); }).indexOf(b.id); if(at >= 0 && ins[at+1]) nextId = ins[at+1].getAttribute('data-w'); }
+  if(!commitWeight(b, weighDay(), raw, weighNote)) return false;
+  var msg = $('weighNote').textContent;
+  renderAll(); weighNote(msg);
+  if(focusNext){ var nx = (nextId && inputFor(nextId)) || document.querySelector('#dueList input[data-w]'); if(nx && nx.getAttribute('data-w') !== b.id) nx.focus(); }
+  return true;
+}
+function addBlank(){
+  if(EX){ $('addNote').textContent = 'This is the example shelf. Go back to your shelf to add your own.'; return; }
+  var code = RS.normCode($('aCode').value) || RS.nextCode(S.blanks), sp = $('aSp').value.trim().slice(0, 60), day = $('aDate').value || todayStr();
+  if(!okDay(day)){ $('aDate').focus(); $('addNote').textContent = 'Pick the date you roughed it (or first weighed it).'; return; }
+  if(day > todayStr()){ $('aDate').focus(); $('addNote').textContent = 'That date is in the future.'; return; }
+  if(!String($('aW').value).trim()){ $('aW').focus(); $('addNote').textContent = 'Put in its first weight (a kitchen scale is fine).'; return; }
+  var g = readW($('aW').value, function(t){ $('aW').focus(); $('addNote').textContent = t; });
+  if(g == null) return;
+  if(byCode(code).length){ $('aCode').focus(); $('addNote').textContent = 'You already have a blank numbered ' + code + '. Pick another number.'; return; }
+  if(!isPro() && active().length >= FREE_N){ $('addNote').textContent = 'The free shelf holds ' + FREE_N + ' blanks at a time. Mark finished ones as finish-turned, or get Pro (' + PRICE + ') for an unlimited shelf.'; track('pro-limit'); $('proSec').scrollIntoView({behavior:'smooth'}); return; }
+  var b = {id:uid(), code:code, sp:sp, roughed:day, created:todayStr(), note:$('aNote').value.trim().slice(0, 400), done:false, doneOn:'', w:[]};
+  putWeight(b, day, g);
+  S.blanks.push(b); if(!S.visit) S.visit = todayStr();
+  if(!save()) $('addNote').textContent = 'Couldn’t save: this browser blocks storage.';
+  else $('addNote').textContent = 'Added ' + code + ' at ' + RS.fmtW(g, S.unit) + '. Write ' + code + ' on it. Next weighing: ' + fmtDay(Math.max(RS.dayNum(day) + S.rule.every, today()), false) + '.';
+  track('blank-add'); startOnce();
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  $('aCode').value = ''; $('aW').value = ''; $('aNote').value = '';
+  renderAll();
+}
+function startOnce(){
+  if(EX || ONCE['tool-start']) return;
+  trackOnce('tool-start');
+  var sh = lsGet(SHAREKEY, null);   // came in on someone's pass-on link in the last 14 days: that pass-on worked
+  if(sh && sh.v && Date.now() - sh.t < D14) trackOnce('via-' + sh.v, true);
+}
+function download(name, text, type){
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type:type})); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function csvAll(){
+  var lines = [['number','wood','roughed','date','grams','lost_since_first_pct','status','finish_turned','notes'].join(',')];
+  S.blanks.forEach(function(b){ var o = st(b); o.pts.forEach(function(p){ lines.push([RS.csvCell(b.code), RS.csvCell(b.sp), b.roughed, p.d, Math.round(p.g*10)/10, ((o.start - p.g)/o.start*100).toFixed(2), WORD[o.state], b.done ? 'yes' : '', RS.csvCell(b.note)].join(',')); }); });
+  return lines.join('\r\n') + '\r\n';
+}
+function printLabels(list){
+  if(!list.length){ say('No blanks to print.'); return; }
+  $('sheet').innerHTML = list.map(function(b){ var o = st(b); return '<div class="lab"><b>'+esc(b.code)+'</b>'+esc(b.sp || '')+'<br>Roughed '+esc(b.roughed ? fmtDay(RS.dayNum(b.roughed)) : '')+'<br>First weight '+esc(RS.fmtW(o.start, S.unit))+'</div>'; }).join('');
+  document.body.classList.add('printing-labels'); track('labels-print');
+  setTimeout(function(){ window.print(); }, 50);
+}
+window.addEventListener('afterprint', function(){ document.body.classList.remove('printing-labels'); });
+function copy(text, msg){
+  function done(){ say(msg); alert(msg + '\n\n' + text); }
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function(){ prompt('Copy this link:', text); });
+  else prompt('Copy this link:', text);
+}
+function shareLink(){
+  if(!SRC || SELFTEST) return SITE + '?via=share';
+  return SITE + '?via=' + (/-s$/.test(SRC) ? SRC : SRC + '-s');
+}
+function exampleShelf(){
+  var t = today(), out = [];
+  function mk(code, sp, ago, w0, lossFrac, k, every, n){
+    var b = {id:'ex'+code, code:code, sp:sp, roughed:RS.dayStr(t-ago), note:'', done:false, doneOn:'', w:[]};
+    for(var i = 0; i < n; i++){ var d = Math.min(ago, i*every); var tt = d; var g = w0 * (1 - lossFrac*(1 - Math.exp(-k*tt))) * (1 + (Math.sin(i*1.7+code.length)*0.002)); b.w.push({d:RS.dayStr(t-ago+d), g:Math.round(g)}); }
+    return b;
+  }
+  out.push(mk('14', 'Cherry', 150, 2380, 0.34, 0.035, 10, 15));
+  out.push(mk('15', 'Cherry', 150, 1920, 0.33, 0.04, 10, 15));
+  out.push(mk('17', 'Walnut', 75, 3150, 0.38, 0.03, 7, 10));
+  out.push(mk('18', 'Box elder', 52, 1460, 0.40, 0.045, 7, 7));
+  out.push(mk('19', 'Maple', 33, 2710, 0.36, 0.03, 7, 5));
+  out.push(mk('20', 'Oak', 21, 4020, 0.42, 0.02, 7, 3));
+  out.push(mk('21', 'Ash', 8, 1830, 0.30, 0.04, 8, 1));
+  var f = mk('11', 'Apple', 240, 1650, 0.35, 0.03, 14, 12); f.done = true; f.doneOn = RS.dayStr(t-40); out.push(f);
+  out[2].note = 'Sealed the end grain; paper bag for the first 3 weeks.';
+  return out;
+}
+function setExample(on){
+  if(on){ if(!EX) MINE = S; S = cleanState(JSON.parse(JSON.stringify(MINE))); S.blanks = exampleShelf(); EX = true; track('example'); }
+  else { if(MINE) S = MINE; MINE = null; EX = false; setTimeout(proSeen, 0); }
+  closeDlg(); renderAll();
+  if(on) $('shelfH').scrollIntoView({behavior:'smooth'});
+}
+
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'Enter') return;
+  if(window.__dayCheck) window.__dayCheck(true);
+  var t = e.target;
+  if(t.matches && t.matches('#dueList input[data-w]')){ e.preventDefault(); var b = byId(t.getAttribute('data-w')); if(b) saveWeigh(b, t.value, true); }
+  else if(t.id === 'anyCode'){ e.preventDefault(); $('anyW').focus(); }
+  else if(t.id === 'anyW'){ e.preventDefault(); $('btnAny').click(); }
+  else if(t.id === 'dW'){ e.preventDefault(); $('btnAddW').click(); }
+  else if(t.closest && t.closest('#addSec') && t.tagName === 'INPUT'){ e.preventDefault(); addBlank(); }
+  else if(t.id === 'proEmail'){ e.preventDefault(); $('btnUnlock').click(); }
+});
+document.addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('button,a,[data-open]') : null; if(!b) return;
+  if(window.__dayCheck) window.__dayCheck(true);
+  var d = b.dataset || {};
+  if(d.buy){ track('buy-click'); return; }
+  if(d.ex){ setExample(true); return; }
+  if(d.gopro){ closeDlg(); $('proSec').scrollIntoView({behavior:'smooth'}); return; }
+  if(d.open){ openDetail(d.open); return; }
+  if(d.save){ var bl = byId(d.save), inp = inputFor(d.save); if(bl && inp) saveWeigh(bl, inp.value, true); return; }
+  if(d.f){ FILTER = d.f; renderShelf(); return; }
+  if(d.ws){ WSHOW = d.ws; renderDue(); return; }
+  if(d.bk){ $('btnBackup').click(); return; }
+  if(d.delw){ var bd = byId(OPEN); if(!bd) return; var o = st(bd); if(o.n <= 1){ $('dNote').textContent = 'That’s its only weighing. Delete the blank instead (under Edit).'; return; }
+    if(confirm('Delete the ' + fmtDay(RS.dayNum(d.delw)) + ' weighing?')){ bd.w = bd.w.filter(function(r){ return r.d !== d.delw; }); save(); renderAll(); } return; }
+  switch(b.id){
+    case 'btnAdd': addBlank(); return;
+    case 'btnAny': {
+      var c = $('anyCode').value, m = byCode(c);
+      if(!RS.normCode(c)){ $('anyCode').focus(); weighNote('Type the number written on the blank.'); return; }
+      if(!m.length){ $('anyCode').focus(); weighNote('No blank numbered ' + RS.normCode(c) + ' on your shelf.'); return; }
+      if(saveWeigh(m[0], $('anyW').value, false)){ $('anyW').value = ''; $('anyCode').value = ''; $('anyCode').focus(); }
+      return; }
+    case 'btnExample': setExample(true); return;
+    case 'btnExOff': setExample(false); return;
+    case 'btnClose': closeDlg(); return;
+    case 'btnAddW': {
+      var bw = byId(OPEN); if(!bw) return;
+      var dd = $('dD').value, msg = '';
+      if(!commitWeight(bw, dd, $('dW').value, function(t){ msg = t; $('dNote').textContent = t; })) return;
+      renderAll(); if($('dNote')) $('dNote').textContent = msg + (EX ? ' (Example shelf: not saved.)' : ''); var f = $('dW'); if(f){ f.value = ''; f.focus(); } return; }
+    case 'btnEdit': {
+      var be = byId(OPEN); if(!be) return;
+      var nc = RS.normCode($('eCode').value);
+      if(!nc){ say('A blank needs a number.'); return; }
+      if(byCode(nc).some(function(x){ return x.id !== be.id; })){ alert('Another blank is already numbered ' + nc + '.'); return; }
+      be.code = nc; be.sp = $('eSp').value.trim().slice(0,60); be.roughed = $('eR').value || be.roughed; be.note = $('eN').value.trim().slice(0,400);
+      save(); renderAll(); say('Saved.'); return; }
+    case 'btnDel': { var bx = byId(OPEN); if(bx && confirm('Delete blank ' + bx.code + ' and all its weighings?')){ S.blanks = S.blanks.filter(function(x){ return x.id !== bx.id; }); save(); closeDlg(); renderAll(); say('Deleted.'); } return; }
+    case 'btnDone': {
+      var bf = byId(OPEN); if(!bf) return;
+      if(bf.done && !isPro() && active().length >= FREE_N){ alert('The free shelf holds ' + FREE_N + ' blanks at a time.'); track('pro-limit'); return; }
+      bf.done = !bf.done; bf.doneOn = bf.done ? todayStr() : ''; save(); renderAll(); say(bf.done ? 'Marked finish-turned.' : 'Back on the shelf.'); return; }
+    case 'btnPartDry': { var bp = byId(OPEN); if(bp){ bp.partdry = true; save(); renderAll(); } return; }
+    case 'btnLab1': { var bl1 = byId(OPEN); closeDlg(); if(bl1) printLabels([bl1]); return; }
+    case 'btnLabels': printLabels(active().sort(function(a, b2){ return String(a.code).localeCompare(String(b2.code), 'en-US', {numeric:true}); })); return;
+    case 'btnBackup': if(EX){ say('This is the example shelf.'); alert('This is the example shelf. Go back to your shelf to back it up.'); return; } S.backupAt = Date.now(); save(); download('rough-shelf-backup-' + todayStr() + '.json', JSON.stringify({app:'rough-shelf', v:1, saved:new Date().toISOString(), shelf:S}), 'application/json'); track('backup'); renderDue(); return;
+    case 'btnCsv':
+      if(!S.blanks.length){ say('Nothing on the shelf yet.'); return; }
+      download('rough-shelf-' + todayStr() + '.csv', csvAll(), 'text/csv'); track('csv'); return;
+    case 'btnShare': track('share-copy'); copy(shareLink(), 'Link copied. Paste it into a message or your club’s newsletter.'); return;
+    case 'btnSet': {
+      var p = parseFloat(String($('setP').value).replace(',', '.')), dy = Math.round(+$('setD').value), ev = Math.round(+$('setE').value);
+      if(!(p > 0 && p <= 10)){ $('setNote').textContent = 'Use a percent between 0.1 and 10.'; return; }
+      if(!(dy >= 3 && dy <= 120)){ $('setNote').textContent = 'Use 3 to 120 days.'; return; }
+      if(!(ev >= 1 && ev <= 120)){ $('setNote').textContent = 'Weigh every 1 to 120 days.'; return; }
+      S.rule = {p:p, d:dy, every:ev}; save(); renderAll(); $('setNote').textContent = 'Saved. Every tag has been re-checked with the new rule.'; return; }
+    case 'btnUnlock': {
+      var em = ($('proEmail').value||'').trim().toLowerCase();
+      if(em && em.indexOf('@')<0){
+        var code = em.toUpperCase().replace(/\s+/g,'');
+        if(!window.crypto || !crypto.subtle){ $('proNote').textContent = 'This browser can’t check codes. Try another browser.'; return; }
+        $('proNote').textContent = 'Checking…';
+        sha256hex(code).then(function(hx){ return giftAsk(hx).then(function(){ return hx; }); }).then(function(hx){
+          if(GIFT_OK[hx]){ PRO = {email:'', gift:hx.slice(0,12)}; lsSet(PROKEY, PRO); track('pro-gift'); track('gift-' + hx.slice(0,8), true); renderAll(); say('Pro unlocked'); }
+          else $('proNote').textContent = 'That code didn’t work. Check it against your email, letter for letter.';
+        }).catch(function(){ $('proNote').textContent = 'Couldn’t check the code right now. That says nothing about your code: try again in a few minutes.'; });
+        return;
+      }
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ $('proEmail').focus(); $('proNote').textContent = 'Enter the email you used on Whop, or your gift code.'; return; }
+      $('proNote').textContent = 'Checking…';
+      verifyEmail(em).then(function(j){
+        if(j && j.ok && j.valid){ PRO = {email:em}; lsSet(PROKEY, PRO); track('pro-unlocked'); renderAll(); say('Pro unlocked'); }
+        else if(j && j.ok){ $('proNote').textContent = 'No purchase found for that email. Use the email from your Whop receipt.'; track('pro-notfound'); }
+        else $('proNote').textContent = 'Couldn’t check right now. Please try again in a minute.';
+      }, function(){ $('proNote').textContent = 'Couldn’t reach the check. Check your connection and try again.'; });
+      return; }
+  }
+});
+$('unit').addEventListener('change', function(){ S.unit = $('unit').value; save(); renderAll(); });
+$('restoreIn').addEventListener('change', function(){
+  var f = this.files && this.files[0]; this.value = ''; if(!f) return;
+  if(EX) setExample(false);
+  var r = new FileReader();
+  r.onload = function(){
+    var j; try{ j = JSON.parse(r.result); }catch(e){ alert('That file isn’t a Rough Shelf backup.'); return; }
+    if(!j || j.app !== 'rough-shelf' || !j.shelf){ alert('That file isn’t a Rough Shelf backup.'); return; }
+    var n = cleanState(j.shelf);
+    if(!confirm('Replace the shelf in this browser (' + S.blanks.length + ' blanks) with the backup (' + n.blanks.length + ' blanks)?')) return;
+    n.visit = todayStr(); S = n; save(); renderAll(); track('restore'); say('Backup restored.');
+  };
+  r.readAsText(f);
+});
+var PENDING = false;
+function busyTyping(){ var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value && a.closest && a.closest('#dlg,#dueList,#weighSec,#addSec')); }
+document.addEventListener('focusout', function(){ setTimeout(function(){ if(PENDING && !busyTyping()){ PENDING = false; renderAll(); } }, 0); });
+window.addEventListener('storage', function(e){
+  if(e.key === ONCEKEY) ONCE = Object.assign({}, onceGet(), ONCE);
+  if(e.key === KEY){
+    if(EX) MINE = cleanState(lsGet(KEY, null));          /* a tab on the example shelf keeps the newest real shelf to go back to */
+    else { S = cleanState(lsGet(KEY, null)); if(busyTyping()) PENDING = true; else renderAll(); }
+  }
+  if(e.key === PROKEY){ PRO = lsGet(PROKEY, null) || {email:''}; renderAll(); }
+});
+
+/* ---------- start ---------- */
+var LOADDAY = todayStr();
+function setDates(old){ ['wDate','aDate'].forEach(function(id){ var el = $(id); if(!el.value || el.value === old) el.value = todayStr(); el.max = todayStr(); el.min = '1990-01-01'; }); }
+setDates('');
+STORE_OK = lsSet('rs.test', 1); $('storeNote').hidden = STORE_OK;
+if(!SELFTEST) affCode();
+var BOUGHT = Q.get('bought') === '1';
+if(BOUGHT){
+  var bk = 'rs.bought.' + location.search; var seen = false; try{ seen = sessionStorage.getItem(bk); sessionStorage.setItem(bk, '1'); }catch(e){}
+  if(!seen) track('bought-return');
+}
+renderAll();
+var seenPro = false, proVis = false;
+function proSeen(){ if(proVis && !seenPro && !isPro() && !SELFTEST){ seenPro = true; track('pro-view'); } }
+try{ new IntersectionObserver(function(es){ es.forEach(function(x){ proVis = x.isIntersecting; proSeen(); }); }).observe($('proSec')); }catch(e){}
+function visitCheck(){
+  var td = todayStr();
+  if(EX || SELFTEST || !S.blanks.length){ return; }
+  if(S.visit && S.visit !== td){ track('return-visit'); trackOnce('returned'); }
+  if(S.visit !== td){ S.visit = td; save(); }
+}
+(function arrive(){
+  if(SELFTEST){
+    if(Q.get('fire') === 'all') ['via-' + VIA].concat(FUNNEL_EV.map(function(n){ return n + '.' + VIA; }), ['gift-00000000.' + VIA, 'via-rss.' + VIA, 'via-' + VIA + '-s']).forEach(gcPush);
+    return;
+  }
+  /* events a closed page never got to send */
+  beat(); setInterval(function(){ beat(); claimOrphans(); }, 3000); claimOrphans();
+  if(VIA){
+    if(VIA_S){
+      if(!MYSELF){ trackOnce('via-rss', true); if(!S.blanks.length) lsSet(SHAREKEY, {v:VIA, t:Date.now()}); }
+    } else {
+      if(OWN.indexOf(VIA) < 0){ OWN.push(VIA); lsSet(OWNKEY, OWN.slice(-20)); }
+      trackOnce('via-' + VIA, true);
+      if(onceGet()['via-' + VIA + '-s']) trackOnce('unshare-' + VIA, true);   // this browser already counted as a pass-on of X: it was X
+    }
+  }
+  visitCheck();
+})();
+/* a tab left open for days: move the dates on and count the return */
+function dayCheck(inHandler){ var td = todayStr(); if(td !== LOADDAY){ var old = LOADDAY; LOADDAY = td; setDates(old); visitCheck(); if(inHandler) setTimeout(function(){ if(!busyTyping()) renderAll(); }, 0); else if(!busyTyping()) renderAll(); } }
+window.__dayCheck = dayCheck;
+/* leaving: hand over what is still queued (a quick bounce has two or three at most); anything not handed over stays in the outbox */
+window.addEventListener('pagehide', function(){
+  if(SELFTEST) return;
+  if(GCREADY && Date.now() - GCLAST > 600){ for(var i = 0; i < 2 && GCQ.length; i++){ var it = GCQ.shift();
+    if(it.id && it.kept){ var o = outbox(); if(!o.some(function(x){ return x.id === it.id && x.tab === TAB; })) continue; outSet(o.filter(function(x){ return x.id !== it.id; })); }
+    try{ if(it.pv) window.goatcounter.count(); else window.goatcounter.count({path:it.n, title:it.n, event:true}); }catch(e){} } }
+  beat(true);   /* what's left is taken over by the next page at once */
+});
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) dayCheck(); });
+window.addEventListener('focus', dayCheck); window.addEventListener('pageshow', dayCheck);
+/* GoatCounter: our own pageview goes through the same queue (none for the self-test); if storage is blocked its filter throws, so guard it */
+if(GC_CODE){
+  if(!SELFTEST) GCQ.unshift({pv:true});
+  var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js';
+  gs.setAttribute('data-goatcounter', 'https://'+GC_CODE+'.goatcounter.com/count'); gs.setAttribute('data-goatcounter-settings', '{"no_onload": true}');
+  gs.onload = function(){ try{ var gc = window.goatcounter; if(gc && gc.filter){ var f = gc.filter; gc.filter = function(){ try{ return f.apply(this, arguments); }catch(e){ return false; } }; } }catch(e){} if(window.goatcounter && window.goatcounter.count){ GCREADY = true; } };
+  document.head.appendChild(gs);
+  (function poll(n){ if(window.goatcounter && window.goatcounter.count){ GCREADY = true; } else if(n < 120) setTimeout(function(){ poll(n+1); }, 250); })(0);
+  if(!GCBUSY && GCQ.length) gcDrain();
+}
+window.__rs = {S:function(){ return S; }, track:track, GCQ:GCQ};
+})();
+</script>
+</body>
+</html>
