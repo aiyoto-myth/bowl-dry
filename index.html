@@ -459,6 +459,25 @@ function trackOnce(name, plain){
   if(ONCE[name]) return false;
   ONCE[name] = Date.now(); lsSet(ONCEKEY, ONCE); track(name, plain); return true;
 }
+/* ---------- unified funnel (marketing/FUNNEL_STANDARD.md, 12-06): the same u-* names in every tool, sent on top of the events above ----------
+   u-start / u-result / u-export / u-wall / u-return: once per tab (a reload included), plus a copy tagged .mail (this tab came in on a letter
+   code rs-xxxxx or its -s pass-on) or .web; never the per-source copy the other events get. u-size-<tier>: blanks on the shelf (not
+   finish-turned: what the free line counts). The highest tier sent is kept in this browser; a jump sends every tier in between, so u-size-X
+   counts browsers whose shelf ever held X blanks. Nothing on the example shelf counts. Self-tests send only "<event>.<code>". */
+var U_EVENTS = ['u-start', 'u-result', 'u-export', 'u-wall', 'u-return', 'u-size-1', 'u-size-2', 'u-size-3-5', 'u-size-6-10', 'u-size-11-20', 'u-size-21-50', 'u-size-51+'];
+var U_MAIL = (function(){ var v = VIA; try{ if(v) sessionStorage.setItem('rs.uvia', v); else v = sessionStorage.getItem('rs.uvia') || ''; }catch(e){} return /^rs-[a-z0-9]{5}(-s)?$/.test(v); })();
+var U_ONCE = {}, U_SIZE = -1, U_TIERS = ['1', '2', '3-5', '6-10', '11-20', '21-50', '51+'];
+function uOnce(name){ if(U_ONCE[name]) return true; U_ONCE[name] = 1; try{ var o = JSON.parse(sessionStorage.getItem('rs.u1') || '{}') || {}; if(o[name]) return true; o[name] = 1; sessionStorage.setItem('rs.u1', JSON.stringify(o)); }catch(e){} return false; }
+function trackU(name){ if(EX || uOnce(name)) return; if(SELFTEST){ gcPush(name + '.' + VIA); return; } track(name, true); track(name + (U_MAIL ? '.mail' : '.web'), true); }
+function uSize(n){
+  var t = n >= 51 ? 6 : n >= 21 ? 5 : n >= 11 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : n >= 2 ? 1 : n >= 1 ? 0 : -1, had = U_SIZE;
+  try{ var k = parseInt(localStorage.getItem('rs.usize'), 10); if(k > had) had = Math.min(k, 6); }catch(e){}   // another tab may have sent it
+  if(t <= had) return;
+  U_SIZE = t; try{ localStorage.setItem('rs.usize', String(t)); }catch(e){}
+  for(var i = had + 1; i <= t; i++) trackU('u-size-' + U_TIERS[i]);
+}
+/* their own shelf got data: a blank added, a weighing, or a backup opened */
+function uEdit(){ if(EX) return; trackU('u-start'); uSize(active().length); }
 var FUNNEL_EV = ['tool-start','blank-add','weigh','weigh-2','weigh-later','status-seen','ready-seen','return-visit','returned','example','labels-print','csv','backup','restore','share-copy','detail-open','pro-view','pro-limit','pro-est-lock','buy-click','bought-return','pro-unlocked','pro-notfound','pro-gift'];
 
 /* ---------- state ---------- */
@@ -660,8 +679,9 @@ $('dlg').addEventListener('close', function(){ OPEN = null; });
 
 /* ---------- actions ---------- */
 function afterWeigh(b, day){
-  track('weigh');
+  track('weigh'); uEdit();
   var o = st(b);
+  if(o.n >= 2) trackU('u-result');   // u-result = a drying status (percent lost, still drying or steady) from two weighings of their own blank
   if(o.n >= 2){ trackOnce('weigh-2'); trackOnce('status-seen'); }
   if(o.n >= 2 && day === todayStr() && b.created && todayStr() > b.created) trackOnce('weigh-later');   /* came back on a later day and weighed */
   if(o.state === 'ready') trackOnce('ready-seen');
@@ -716,13 +736,13 @@ function addBlank(){
   var g = readW($('aW').value, function(t){ $('aW').focus(); $('addNote').textContent = t; });
   if(g == null) return;
   if(byCode(code).length){ $('aCode').focus(); $('addNote').textContent = 'You already have a blank numbered ' + code + '. Pick another number.'; return; }
-  if(!isPro() && active().length >= FREE_N){ $('addNote').textContent = 'The free shelf holds ' + FREE_N + ' blanks at a time. Mark finished ones as finish-turned, or get Pro (' + PRICE + ') for an unlimited shelf.'; track('pro-limit'); $('proSec').scrollIntoView({behavior:'smooth'}); return; }
+  if(!isPro() && active().length >= FREE_N){ $('addNote').textContent = 'The free shelf holds ' + FREE_N + ' blanks at a time. Mark finished ones as finish-turned, or get Pro (' + PRICE + ') for an unlimited shelf.'; track('pro-limit'); trackU('u-wall'); $('proSec').scrollIntoView({behavior:'smooth'}); return; }
   var b = {id:uid(), code:code, sp:sp, roughed:day, created:todayStr(), note:$('aNote').value.trim().slice(0, 400), done:false, doneOn:'', w:[]};
   putWeight(b, day, g);
   S.blanks.push(b); if(!S.visit) S.visit = todayStr();
   if(!save()) $('addNote').textContent = 'Couldn’t save: this browser blocks storage.';
   else $('addNote').textContent = 'Added ' + code + ' at ' + RS.fmtW(g, S.unit) + '. Write ' + code + ' on it. Next weighing: ' + fmtDay(Math.max(RS.dayNum(day) + S.rule.every, today()), false) + '.';
-  track('blank-add'); startOnce();
+  track('blank-add'); startOnce(); uEdit();
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   $('aCode').value = ''; $('aW').value = ''; $('aNote').value = '';
   renderAll();
@@ -745,7 +765,7 @@ function csvAll(){
 function printLabels(list){
   if(!list.length){ say('No blanks to print.'); return; }
   $('sheet').innerHTML = list.map(function(b){ var o = st(b); return '<div class="lab"><b>'+esc(b.code)+'</b>'+esc(b.sp || '')+'<br>Roughed '+esc(b.roughed ? fmtDay(RS.dayNum(b.roughed)) : '')+'<br>First weight '+esc(RS.fmtW(o.start, S.unit))+'</div>'; }).join('');
-  document.body.classList.add('printing-labels'); track('labels-print');
+  document.body.classList.add('printing-labels'); track('labels-print'); trackU('u-export');
   setTimeout(function(){ window.print(); }, 50);
 }
 window.addEventListener('afterprint', function(){ document.body.classList.remove('printing-labels'); });
@@ -834,7 +854,7 @@ document.addEventListener('click', function(e){
     case 'btnDel': { var bx = byId(OPEN); if(bx && confirm('Delete blank ' + bx.code + ' and all its weighings?')){ S.blanks = S.blanks.filter(function(x){ return x.id !== bx.id; }); save(); closeDlg(); renderAll(); say('Deleted.'); } return; }
     case 'btnDone': {
       var bf = byId(OPEN); if(!bf) return;
-      if(bf.done && !isPro() && active().length >= FREE_N){ alert('The free shelf holds ' + FREE_N + ' blanks at a time.'); track('pro-limit'); return; }
+      if(bf.done && !isPro() && active().length >= FREE_N){ alert('The free shelf holds ' + FREE_N + ' blanks at a time.'); track('pro-limit'); trackU('u-wall'); return; }
       bf.done = !bf.done; bf.doneOn = bf.done ? todayStr() : ''; save(); renderAll(); say(bf.done ? 'Marked finish-turned.' : 'Back on the shelf.'); return; }
     case 'btnPartDry': { var bp = byId(OPEN); if(bp){ bp.partdry = true; save(); renderAll(); } return; }
     case 'btnLab1': { var bl1 = byId(OPEN); closeDlg(); if(bl1) printLabels([bl1]); return; }
@@ -842,7 +862,7 @@ document.addEventListener('click', function(e){
     case 'btnBackup': if(EX){ say('This is the example shelf.'); alert('This is the example shelf. Go back to your shelf to back it up.'); return; } S.backupAt = Date.now(); save(); download('rough-shelf-backup-' + todayStr() + '.json', JSON.stringify({app:'rough-shelf', v:1, saved:new Date().toISOString(), shelf:S}), 'application/json'); track('backup'); renderDue(); return;
     case 'btnCsv':
       if(!S.blanks.length){ say('Nothing on the shelf yet.'); return; }
-      download('rough-shelf-' + todayStr() + '.csv', csvAll(), 'text/csv'); track('csv'); return;
+      download('rough-shelf-' + todayStr() + '.csv', csvAll(), 'text/csv'); track('csv'); trackU('u-export'); return;
     case 'btnShare': track('share-copy'); copy(shareLink(), 'Link copied. Paste it into a message or your club’s newsletter.'); return;
     case 'btnSet': {
       var p = parseFloat(String($('setP').value).replace(',', '.')), dy = Math.round(+$('setD').value), ev = Math.round(+$('setE').value);
@@ -882,7 +902,7 @@ $('restoreIn').addEventListener('change', function(){
     if(!j || j.app !== 'rough-shelf' || !j.shelf){ alert('That file isn’t a Rough Shelf backup.'); return; }
     var n = cleanState(j.shelf);
     if(!confirm('Replace the shelf in this browser (' + S.blanks.length + ' blanks) with the backup (' + n.blanks.length + ' blanks)?')) return;
-    n.visit = todayStr(); S = n; save(); renderAll(); track('restore'); say('Backup restored.');
+    n.visit = todayStr(); S = n; save(); renderAll(); track('restore'); say('Backup restored.'); if(S.blanks.length) uEdit();
   };
   r.readAsText(f);
 });
@@ -916,12 +936,12 @@ try{ new IntersectionObserver(function(es){ es.forEach(function(x){ proVis = x.i
 function visitCheck(){
   var td = todayStr();
   if(EX || SELFTEST || !S.blanks.length){ return; }
-  if(S.visit && S.visit !== td){ track('return-visit'); trackOnce('returned'); }
+  if(S.visit && S.visit !== td){ track('return-visit'); trackOnce('returned'); trackU('u-return'); }   // u-return: their shelf was last opened on an earlier day
   if(S.visit !== td){ S.visit = td; save(); }
 }
 (function arrive(){
   if(SELFTEST){
-    if(Q.get('fire') === 'all') ['via-' + VIA].concat(FUNNEL_EV.map(function(n){ return n + '.' + VIA; }), ['gift-00000000.' + VIA, 'via-rss.' + VIA, 'via-' + VIA + '-s']).forEach(gcPush);
+    if(Q.get('fire') === 'all') ['via-' + VIA].concat(FUNNEL_EV.map(function(n){ return n + '.' + VIA; }), ['gift-00000000.' + VIA, 'via-rss.' + VIA, 'via-' + VIA + '-s'], U_EVENTS.map(function(n){ return n + '.' + VIA; })).forEach(gcPush);
     return;
   }
   /* events a closed page never got to send */
