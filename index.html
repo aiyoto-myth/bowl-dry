@@ -369,11 +369,11 @@ if(typeof module !== 'undefined') module.exports = RS;
 /* ---------- config ---------- */
 var SITE = 'https://samsbench.com/bowl-dry/';
 var APP_KEY = 'bowl-dry';
-var CHECKOUT = 'https://whop.com/checkout/plan_in0tdtCMrLKRu';   // $12 one-time (suggested price, awaiting user review), with ?a=<affiliate>
-var CHECKOUT_HOME = 'https://whop.com/checkout/ch_XzsFR5TNFh4esUt/';   // same plan, returns to samsbench.com/bowl-dry/?bought=1
+var CHECKOUT = 'https://whop.com/checkout/plan_KchpOfdNqlV63';   // 12-16 user: first month free, then $3 a month (was $12 one-time plan_in0tdtCMrLKRu; its buyers stay Pro); with ?a=<affiliate>
+var CHECKOUT_HOME = 'https://whop.com/checkout/ch_NzfgknpiB22pCxa/';   // same plan, returns to samsbench.com/bowl-dry/?bought=1
 var WHOP_PAGE = 'https://whop.com/rough-shelf-pro/';
 var VERIFY = 'https://app-bizz-api.whop.site/api/verify';
-var PRICE = '$12';
+var PRICE = '$3';
 var FREE_N = 10;                                             // blanks on the shelf (not finish-turned) without Pro
 var GC_CODE = 'bowldry';
 var KEY = 'rs.shelf.v1', PROKEY = 'rs.pro', SRCKEY = 'rs.src', OWNKEY = 'rs.own', ONCEKEY = 'rs.once', SHAREKEY = 'rs.share', OUTKEY = 'rs.outbox';
@@ -506,6 +506,17 @@ function st(b){ return RS.status(b, S.rule, today()); }
 /* ---------- Pro ---------- */
 var PRO = lsGet(PROKEY, null); if(!PRO || typeof PRO !== 'object') PRO = {email:''};
 function isPro(){ return !!(PRO.email || PRO.gift); }
+/* 12-17: Pro is now monthly, so an email unlock is re-checked once a week; a cancelled or lapsed plan stops being Pro.
+   A failed check (offline, server down) keeps Pro. Gift codes are not re-checked. Old one-time buyers still verify as valid. */
+function recheckPro(){
+  if(!PRO.email || Date.now() - (+PRO.checked || 0) < 7 * 864e5) return;
+  try{ fetch(VERIFY, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({app:APP_KEY, email:PRO.email})})
+    .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if(!j || !j.ok) return;
+      if(j.valid){ PRO.checked = Date.now(); lsSet(PROKEY, PRO); }
+      else { PRO = {email:''}; try{ localStorage.removeItem(PROKEY); }catch(e){} track('pro-lapsed'); renderAll(); }
+    }).catch(function(){}); }catch(e){}
+}
 function sha256hex(str){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function(b){ return Array.prototype.map.call(new Uint8Array(b), function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }); }
 function affCode(){
   var a = (Q.get('a') || '').replace(/[^A-Za-z0-9_.-]/g,'').slice(0,40);
@@ -618,10 +629,10 @@ function renderPro(){
       + '<ul><li><b>Unlimited blanks</b> (free: '+FREE_N+' on the shelf at once; finish-turned ones never count)</li>'
       + '<li><b>When will it be steady?</b> After 4 weighings over three weeks or more, Rough Shelf fits that bowl’s own drying curve and estimates the date it goes steady</li></ul>'
       + '<p>Backups and the spreadsheet export are free: it’s your data.</p></div>'
-      + '<div><div class="price">'+PRICE+'</div><p style="margin:4px 0 12px">once. No subscription. Paid through Whop.</p>'
-      + '<p><a class="btn primary" href="'+esc(buyUrl())+'" target="_blank" rel="noopener" data-buy="1">Get Pro for '+PRICE+'</a></p>'
-      + (bought ? '<p><b>Thanks for buying!</b> Enter the email you paid with to unlock.</p>' : '')
-      + '<label for="proEmail" style="margin-top:14px">Already bought? Enter the email you paid with, or a gift code</label>'
+      + '<div><div class="price">'+PRICE+'<span style="font-size:20px"> a month</span></div><p style="margin:4px 0 12px">First month free. Cancel any time. Paid through Whop.</p>'
+      + '<p><a class="btn primary" href="'+esc(buyUrl())+'" target="_blank" rel="noopener" data-buy="1">Try Pro free for a month</a></p>'
+      + (bought ? '<p><b>Thanks for joining Pro!</b> Enter the email you used on Whop to unlock.</p>' : '')
+      + '<label for="proEmail" style="margin-top:14px">Already have Pro? Enter the email you used on Whop, or a gift code</label>'
       + '<div class="row"><input type="text" id="proEmail" autocomplete="email" autocapitalize="off" spellcheck="false" style="flex:1 1 200px"><button type="button" id="btnUnlock">Unlock</button></div>'
       + '<p id="proNote" aria-live="polite" style="margin:8px 0 0"></p></div></div>';
   } else {
@@ -736,7 +747,7 @@ function addBlank(){
   var g = readW($('aW').value, function(t){ $('aW').focus(); $('addNote').textContent = t; });
   if(g == null) return;
   if(byCode(code).length){ $('aCode').focus(); $('addNote').textContent = 'You already have a blank numbered ' + code + '. Pick another number.'; return; }
-  if(!isPro() && active().length >= FREE_N){ $('addNote').textContent = 'The free shelf holds ' + FREE_N + ' blanks at a time. Mark finished ones as finish-turned, or get Pro (' + PRICE + ') for an unlimited shelf.'; track('pro-limit'); trackU('u-wall'); $('proSec').scrollIntoView({behavior:'smooth'}); return; }
+  if(!isPro() && active().length >= FREE_N){ $('addNote').textContent = 'The free shelf holds ' + FREE_N + ' blanks at a time. Mark finished ones as finish-turned, or get Pro (first month free, then ' + PRICE + ' a month) for an unlimited shelf.'; track('pro-limit'); trackU('u-wall'); $('proSec').scrollIntoView({behavior:'smooth'}); return; }
   var b = {id:uid(), code:code, sp:sp, roughed:day, created:todayStr(), note:$('aNote').value.trim().slice(0, 400), done:false, doneOn:'', w:[]};
   putWeight(b, day, g);
   S.blanks.push(b); if(!S.visit) S.visit = todayStr();
@@ -885,8 +896,8 @@ document.addEventListener('click', function(e){
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ $('proEmail').focus(); $('proNote').textContent = 'Enter the email you used on Whop, or your gift code.'; return; }
       $('proNote').textContent = 'Checking…';
       verifyEmail(em).then(function(j){
-        if(j && j.ok && j.valid){ PRO = {email:em}; lsSet(PROKEY, PRO); track('pro-unlocked'); renderAll(); say('Pro unlocked'); }
-        else if(j && j.ok){ $('proNote').textContent = 'No purchase found for that email. Use the email from your Whop receipt.'; track('pro-notfound'); }
+        if(j && j.ok && j.valid){ PRO = {email:em, checked:Date.now()}; lsSet(PROKEY, PRO); track('pro-unlocked'); renderAll(); say('Pro unlocked'); }
+        else if(j && j.ok){ $('proNote').textContent = 'No Pro found for that email. Use the email from your Whop receipt.'; track('pro-notfound'); }
         else $('proNote').textContent = 'Couldn’t check right now. Please try again in a minute.';
       }, function(){ $('proNote').textContent = 'Couldn’t reach the check. Check your connection and try again.'; });
       return; }
@@ -930,6 +941,7 @@ if(BOUGHT){
   if(!seen) track('bought-return');
 }
 renderAll();
+recheckPro();
 var seenPro = false, proVis = false;
 function proSeen(){ if(proVis && !seenPro && !isPro() && !SELFTEST){ seenPro = true; track('pro-view'); } }
 try{ new IntersectionObserver(function(es){ es.forEach(function(x){ proVis = x.isIntersecting; proSeen(); }); }).observe($('proSec')); }catch(e){}
