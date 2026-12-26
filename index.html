@@ -19,28 +19,34 @@
 <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Zilla+Slab:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#efe6d6; --panel:#fbf7ef; --ink:#221a12; --ink2:#4b3f33; --line:#cdbfa8;
+  --bg:#efe6d6; --panel:#fbf7ef; --ink:#221a12; --ink2:#4b3f33; --line:#cdbfa8; --input-line:#8f7e67;
   --walnut:#6b3f1f; --walnut-ink:#fff8ee; --link:#6b3f1f; --tag:#f7edd6; --tag-edge:#c9b38a; --string:#9a8466;
-  --wet:#2b5d8a; --dry:#a35c12; --ready:#2f6b35; --done:#5b5148; --warn:#b3261e; --focus:#1f5fd1;
+  --wet:#2b5d8a; --dry:#8f4f0c; --ready:#2f6b35; --done:#5b5148; --warn:#b3261e; --focus:#1f5fd1;
   --marker:"Permanent Marker","Comic Sans MS",cursive; --slab:"Zilla Slab",Georgia,serif; --code:"Zilla Slab",Georgia,serif;
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){ --bg:#1b1713; --panel:#26211b; --ink:#f3ece1; --ink2:#d6cbbb; --line:#463d33; --tag:#efe3c8; --focus:#8fb4ff; --walnut:#8a5530; --link:#e4a86e; --warn:#ff7b72; }
+  :root:not([data-theme="light"]){ --bg:#1b1713; --panel:#26211b; --ink:#f3ece1; --ink2:#d6cbbb; --line:#463d33; --input-line:#877a6a; --tag:#efe3c8; --focus:#8fb4ff; --walnut:#8a5530; --link:#e4a86e; --warn:#ff7b72; }
 }
-:root[data-theme="dark"]{ --bg:#1b1713; --panel:#26211b; --ink:#f3ece1; --ink2:#d6cbbb; --line:#463d33; --tag:#efe3c8; --focus:#8fb4ff; --walnut:#8a5530; --link:#e4a86e; --warn:#ff7b72; }
+:root[data-theme="dark"]{ --bg:#1b1713; --panel:#26211b; --ink:#f3ece1; --ink2:#d6cbbb; --line:#463d33; --input-line:#877a6a; --tag:#efe3c8; --focus:#8fb4ff; --walnut:#8a5530; --link:#e4a86e; --warn:#ff7b72; }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--link)}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--tag);color:#221a12;border:2px solid #221a12;border-radius:8px;padding:10px 16px;font-weight:700;text-decoration:none}
+.skip-link:focus{left:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .btn:focus-within{outline:3px solid var(--focus);outline-offset:2px}
-button,.btn{font:inherit;font-size:16px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block;line-height:1.3}
+button,.btn{font:inherit;font-size:16px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;line-height:1.25}
 button.primary,.btn.primary{background:var(--walnut);border-color:var(--walnut);color:var(--walnut-ink);font-weight:700}
+button.primary:hover,.btn.primary:hover{filter:brightness(1.08)}
 button.small,.btn.small{font-size:15px;padding:8px 12px;border-width:1.5px;min-height:40px}
-button.link{border:0;background:none;padding:0;color:var(--link);text-decoration:underline;font-size:inherit}
-input,select,textarea{font:inherit;font-size:17px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+button.link{border:0;background:none;padding:0;color:var(--link);text-decoration:underline;font-size:inherit;min-height:0;display:inline}
+input,select,textarea{font:inherit;font-size:17px;color:var(--ink);background:#fff;border:1.5px solid var(--input-line);border-radius:8px;padding:8px 10px;width:100%;min-width:0;min-height:44px}
+textarea{min-height:auto}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) input, :root:not([data-theme="light"]) select, :root:not([data-theme="light"]) textarea{background:#14110e} }
+:root[data-theme="dark"] input, :root[data-theme="dark"] select, :root[data-theme="dark"] textarea{background:#14110e}
+@media (max-width:640px){ button.small,.btn.small{min-height:44px} }
 label{display:block;font-size:15px;font-weight:600;margin:0 0 4px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 
@@ -61,8 +67,8 @@ label{display:block;font-size:15px;font-weight:600;margin:0 0 4px}
 @media (max-width:860px){ .cols{grid-template-columns:minmax(0,1fr)} }
 
 /* ---- weigh list ---- */
-.weighhead{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:0 0 10px}
-.weighhead h2{margin:0;flex:1 1 220px}
+.weighhead{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:0 0 10px}
+.weighhead h2{margin:0;flex:1 1 150px}
 .weighhead .on{width:auto}
 .weighhead select{width:auto}
 .backup{background:#f6d77a;color:#221a12;border-radius:8px;padding:8px 10px;margin:12px 0 0;font-size:15px}
@@ -84,6 +90,7 @@ label{display:block;font-size:15px;font-weight:600;margin:0 0 4px}
 
 /* ---- add ---- */
 .addgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.addgrid > div{display:flex;flex-direction:column;justify-content:flex-end}
 .addgrid .wide{grid-column:1/-1}
 .hint{font-size:15px;margin:6px 0 0}
 .wunit{display:flex;gap:6px}
@@ -99,7 +106,7 @@ label{display:block;font-size:15px;font-weight:600;margin:0 0 4px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
 .tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding:6px 0 0}
-.tagcard{position:relative;background:var(--tag);color:#221a12;border:1.5px solid var(--tag-edge);border-radius:10px 10px 10px 10px;padding:14px 14px 12px 40px;text-align:left;font:inherit;cursor:pointer;width:100%;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.tagcard{display:block;position:relative;background:var(--tag);color:#221a12;border:1.5px solid var(--tag-edge);border-radius:10px;padding:14px 14px 12px 40px;text-align:left;font:inherit;cursor:pointer;width:100%;box-shadow:0 2px 0 rgba(0,0,0,.08)}
 .tagcard:hover{transform:rotate(-.4deg)}
 .tagcard::before{content:"";position:absolute;left:12px;top:20px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--tag-edge)}
 .tagcard::after{content:"";position:absolute;left:-10px;top:26px;width:30px;height:2px;background:var(--string);transform:rotate(-14deg)}
@@ -146,9 +153,12 @@ details{margin-top:12px}
 summary{cursor:pointer;font-weight:700}
 
 /* ---- pro / misc ---- */
-.pro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+#proSec{border:2px solid var(--walnut);box-shadow:0 3px 0 rgba(107,63,31,.14)}
+.pro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 @media (max-width:760px){ .pro{grid-template-columns:minmax(0,1fr)} }
 .pro ul{padding-left:20px;margin:8px 0}
+.pro .buy-cta{padding:11px 22px;font-size:17px}
+.pro-unlock{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .price{font-family:var(--slab);font-size:44px;line-height:1}
 .err{color:var(--warn);font-weight:600}
 .ok{color:var(--ready);font-weight:600}
@@ -183,14 +193,15 @@ footer{max-width:1120px;margin:0 auto;padding:10px 16px 40px;font-size:15px}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="top"><div class="in">
   <h1>Rough Shelf <span>is it dry yet?</span></h1>
   <p>A drying log for rough-turned bowls. Give each blank a number, weigh it now and then, and see which ones are still losing water and which have gone steady and are ready to finish-turn.</p>
 </div></header>
 
-<main class="wrap">
-  <div class="notice" id="exNote" hidden><span>This is an <b>example shelf</b>. Nothing here is saved; your own shelf is untouched.</span><button type="button" class="small" id="btnExOff">Clear example &amp; start my shelf</button></div>
-  <div class="notice" id="storeNote" hidden><span>This browser isn’t saving (private mode or storage blocked). Use a normal window or download a backup before you close it.</span></div>
+<main class="wrap" id="main">
+  <div class="notice" id="exNote" role="status" hidden><span>This is an <b>example shelf</b>. Nothing here is saved; your own shelf is untouched.</span><button type="button" class="small" id="btnExOff">Clear example &amp; start my shelf</button></div>
+  <div class="notice" id="storeNote" role="alert" hidden><span>This browser isn’t saving (private mode or storage blocked). Use a normal window or download a backup before you close it.</span></div>
 
   <div class="cols">
     <section class="panel" id="weighSec" aria-labelledby="weighH">
@@ -586,14 +597,14 @@ function curve(o, w, h, big){
   function Y(v){ return T + (hi - v) / (hi - lo) * (h - T - B); }
   var s = '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Weight as a percent of the first weighing, '+pts.length+' weighings">';
   var y3 = Y(100*2/3);
-  if(y3 > T && y3 < h - B) s += '<line x1="'+L+'" x2="'+(w-R)+'" y1="'+y3+'" y2="'+y3+'" stroke="#a35c12" stroke-width="1" stroke-dasharray="4 4"/>' + (big ? '<text x="'+(w-R)+'" y="'+(y3-4)+'" text-anchor="end" font-size="12" fill="#a35c12">a third lost (rough guide; varies by wood)</text>' : '');
+  if(y3 > T && y3 < h - B) s += '<line x1="'+L+'" x2="'+(w-R)+'" y1="'+y3+'" y2="'+y3+'" stroke="#8f4f0c" stroke-width="1" stroke-dasharray="4 4"/>' + (big ? '<text x="'+(w-R)+'" y="'+(y3-4)+'" text-anchor="end" font-size="12" fill="#8f4f0c">a third lost (rough guide; varies by wood)</text>' : '');
   if(big){
     [hi, (hi+lo)/2, lo].forEach(function(v){ s += '<text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="12" fill="#4b3f33">'+Math.round(v)+'%</text>'; });
     s += '<text x="'+L+'" y="'+(h-6)+'" font-size="12" fill="#4b3f33">'+esc(fmtDay(t0))+'</text><text x="'+(w-R)+'" y="'+(h-6)+'" text-anchor="end" font-size="12" fill="#4b3f33">'+esc(fmtDay(t1))+'</text>';
     s += '<line x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+(h-B)+'" stroke="#cdbfa8"/>';
   }
   var d = pts.map(function(p, i){ return (i?'L':'M') + X(p.n).toFixed(1) + ' ' + Y(p.g/pts[0].g*100).toFixed(1); }).join(' ');
-  var c = o.state === 'ready' ? '#2f6b35' : o.state === 'slowing' ? '#a35c12' : o.state === 'done' ? '#5b5148' : '#2b5d8a';
+  var c = o.state === 'ready' ? '#2f6b35' : o.state === 'slowing' ? '#8f4f0c' : o.state === 'done' ? '#5b5148' : '#2b5d8a';
   s += '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+(big?2.5:2)+'" stroke-linejoin="round"/>';
   pts.forEach(function(p, i){ if(big || i === pts.length-1) s += '<circle cx="'+X(p.n).toFixed(1)+'" cy="'+Y(p.g/pts[0].g*100).toFixed(1)+'" r="'+(big?3.5:3)+'" fill="'+c+'"/>'; });
   return s + '</svg>';
@@ -690,11 +701,11 @@ function renderPro(){
       + '<li><b>When will it be steady?</b> After 4 weighings over three weeks or more, Rough Shelf fits that bowl’s own drying curve and estimates the date it goes steady</li></ul>'
       + '<p>Backups and the spreadsheet export are free: it’s your data.</p></div>'
       + '<div><div class="price">'+PRICE+'<span style="font-size:20px"> a month</span></div><p style="margin:4px 0 12px">First month free. Cancel any time · 30-day refunds. Secure checkout via Whop.</p>'
-      + '<p><a class="btn primary" href="'+esc(buyUrl())+'" target="_blank" rel="noopener noreferrer" data-buy="1">Try Pro free for a month</a></p>'
+      + '<p><a class="btn primary buy-cta" href="'+esc(buyUrl())+'" target="_blank" rel="noopener noreferrer" data-buy="1">Try Pro free for a month</a></p>'
       + (bought ? '<p class="ok">Thanks for joining Pro! Enter the email you used on Whop to unlock.</p>' : '')
-      + '<label for="proEmail" style="margin-top:14px">Already have Pro? Enter the email you used on Whop, or a gift code</label>'
+      + '<div class="pro-unlock"><label for="proEmail">Already have Pro? Enter the email you used on Whop, or a gift code</label>'
       + '<div class="row"><input type="text" id="proEmail" placeholder="you@example.com or gift code" autocomplete="email" autocapitalize="off" spellcheck="false" style="flex:1 1 200px"><button type="button" id="btnUnlock">Unlock</button></div>'
-      + '<p id="proNote" aria-live="polite" style="margin:8px 0 0"></p></div></div>';
+      + '<p id="proNote" aria-live="polite" style="margin:8px 0 0"></p></div></div></div>';
   } else {
     h = '<div class="pro"><div><h2 id="proH">Pro is unlocked</h2><p>On this browser'+(PRO.email ? ', for '+esc(PRO.email) : ' with a gift code')+'. Thank you. On a new phone, type the same email or code under Pro.</p></div>'
       + '<div><p><b>Know other turners?</b> Recommend Rough Shelf and earn 50% of each sale through Whop’s affiliate program: <a href="'+WHOP_PAGE+'" target="_blank" rel="noopener">get your link on Whop</a>.</p></div></div>';
@@ -737,7 +748,7 @@ function openDetail(id, refresh){
     + est
     + '<div class="row" style="align-items:end;margin:10px 0"><div style="width:160px"><label for="dD">Add a weighing on</label><input type="date" id="dD" value="'+todayStr()+'"></div><div style="width:130px"><label for="dW">Weight ('+S.unit+')</label><input id="dW" inputmode="decimal" autocomplete="off"></div><button type="button" id="btnAddW">Add</button></div>'
     + '<p class="hint" id="dNote" aria-live="polite"></p>'
-    + '<div class="tablewrap"><table><thead><tr><th>Date</th><th>Weight</th><th>Change</th><th>Lost total</th><th><span class="sr">Delete</span></th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+    + '<div class="tablewrap"><table><thead><tr><th scope="col">Date</th><th scope="col">Weight</th><th scope="col">Change</th><th scope="col">Lost total</th><th scope="col"><span class="sr">Delete</span></th></tr></thead><tbody>'+rows+'</tbody></table></div>'
     + '<details><summary>Edit this blank</summary><div class="addgrid" style="margin-top:10px"><div><label for="eCode">Number</label><input id="eCode" value="'+esc(b.code)+'"></div><div><label for="eSp">Wood</label><input id="eSp" list="spList" value="'+esc(b.sp)+'"></div><div><label for="eR">Roughed on</label><input type="date" id="eR" value="'+esc(b.roughed)+'"></div><div class="wide"><label for="eN">Notes</label><textarea id="eN" rows="2">'+esc(b.note)+'</textarea></div></div>'
     + '<div class="row" style="margin-top:10px"><button type="button" class="small" id="btnEdit">Save changes</button><button type="button" class="small" id="btnDel" style="border-color:var(--warn);color:var(--warn)">Delete this blank</button></div></details>'
     + (b.note ? '<p style="margin:10px 0 0"><b>Notes:</b> '+esc(b.note)+'</p>' : '')
