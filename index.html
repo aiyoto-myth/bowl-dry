@@ -441,10 +441,10 @@ function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function lsGet(k, d){ try{ var t = localStorage.getItem(k); return t ? JSON.parse(t) : d; }catch(e){ return d; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
-var toastT = null;
+var toastT = null, liveT = null;
 function say(t){
-  $('live').textContent=''; setTimeout(function(){ $('live').textContent=t; },30);
-  var el = $('toast'); if(el && t){ el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(function(){ el.style.display = 'none'; }, 3800); }
+  $('live').textContent=''; clearTimeout(liveT); liveT = setTimeout(function(){ $('live').textContent=t; },30);
+  var el = $('toast'); if(el && t){ el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(function(){ el.style.display = 'none'; el.textContent = ''; }, 3800); }
 }
 function pad(n){ return (n<10?'0':'') + n; }
 function todayStr(){ var d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
@@ -471,7 +471,7 @@ var SRC = (function(){
 })();
 /* Counts go out one at a time, 700 ms apart (GoatCounter drops more than ~4 a second). Every event waits in an outbox kept in
    localStorage until it has really been handed to count.js, so leaving the page early doesn't lose it: the next visit sends it. */
-var TAB = Math.random().toString(36).slice(2, 8), GCQ = [], GCBUSY = false, GCLAST = 0, GCREADY = false;
+var TAB = Math.random().toString(36).slice(2, 8), GCQ = [], GCBUSY = false, GCLAST = 0, GCREADY = false, GCWAITS = 0;
 var D3 = 3*864e5, HBKEY = 'rs.hb';
 function outbox(){ var o = lsGet(OUTKEY, []); return Array.isArray(o) ? o.filter(function(x){ return x && x.n && x.id && Date.now() - x.t < D3; }) : []; }   /* older than 3 days: dropped */
 function outSet(o){ lsSet(OUTKEY, o.slice(-200)); }
@@ -485,7 +485,8 @@ function claimOrphans(){
 }
 function gcDrain(){
   if(!GCQ.length){ GCBUSY = false; return; } GCBUSY = true;
-  if(!GCREADY){ setTimeout(gcDrain, 400); return; }
+  if(!GCREADY){ if(++GCWAITS > 75){ GCQ.length = 0; GCBUSY = false; return; } setTimeout(gcDrain, 400); return; }
+  GCWAITS = 0;
   var wait = GCLAST + 700 - Date.now(); if(wait > 0){ setTimeout(gcDrain, wait); return; }
   var it = GCQ.shift();
   if(it.id && it.kept && !SELFTEST){   /* still ours in the outbox? (another tab may have taken it, or it expired) */
@@ -501,6 +502,7 @@ function gcPush(n){
   if(!GC_CODE) return;
   var it = {n:n, id:TAB + '.' + Math.random().toString(36).slice(2, 8), t:Date.now(), tab:TAB};
   if(!SELFTEST){ var o = outbox(); o.push(it); outSet(o); it.kept = outbox().some(function(x){ return x.id === it.id; }); }   /* storage blocked: not kept, just send it */
+  if(GCQ.length >= 200) GCQ.shift();
   GCQ.push(it); if(!GCBUSY) gcDrain();
 }
 function track(name, plain){ try{
@@ -561,7 +563,7 @@ function byCode(c){ return S.blanks.filter(function(b){ return RS.sameCode(b.cod
 function st(b){ return RS.status(b, S.rule, today()); }
 
 /* ---------- Pro ---------- */
-var PRO = lsGet(PROKEY, null); if(!PRO || typeof PRO !== 'object') PRO = {email:''};
+var PRO = lsGet(PROKEY, null), unlocking = false; if(!PRO || typeof PRO !== 'object') PRO = {email:''};
 function isPro(){ return !!(PRO.email || PRO.gift); }
 /* 12-17: Pro is now monthly, so an email unlock is re-checked once a week; a cancelled or lapsed plan stops being Pro.
    A failed check (offline, server down) keeps Pro. Gift codes are not re-checked. Old one-time buyers still verify as valid. */
@@ -691,10 +693,13 @@ function renderFree(){
   $('freeLeft').textContent = isPro() ? '' : (EX ? '' : 'Free: ' + n + ' of ' + FREE_N + ' blanks on the shelf (finished ones don’t count).');
   $('aCode').placeholder = RS.nextCode(S.blanks);
 }
+var PRO_RENDERED = '';
 function renderPro(){
+  var bought = Q.get('bought') === '1', sig = isPro() ? 'pro:' + (PRO.email || '') + ':' + (PRO.gift || '') : 'free:' + (bought ? '1' : '0') + ':' + buyUrl();
+  if(sig === PRO_RENDERED) return;
+  PRO_RENDERED = sig;
   var h;
   if(!isPro()){
-    var bought = Q.get('bought') === '1';
     h = '<div class="pro"><div><h2 id="proH">Pro: the whole shelf, and a date to look forward to</h2>'
       + '<p>Everything above is free for up to '+FREE_N+' blanks at a time. Pro is for turners with a full shelf.</p>'
       + '<ul><li><b>Unlimited blanks</b> (free: '+FREE_N+' on the shelf at once; finish-turned ones never count)</li>'
@@ -746,18 +751,18 @@ function openDetail(id, refresh){
     + '<div class="facts"><div><b>'+esc(pct(Math.abs(o.lostPct)))+'</b><span>'+(o.lostPct < -0.05 ? 'gained' : 'lost')+' since first weighing</span></div><div><b>'+esc(o.weekPct==null ? '—' : pct(o.weekPct))+'</b><span>a week, lately</span></div><div><b>'+esc(o.change==null ? '—' : pct(o.change, 2))+'</b><span>change over the last '+S.rule.d+'+ days</span></div>'
     + '<div><b>'+esc(RS.fmtW(o.start, S.unit))+'</b><span>first weight</span></div><div><b>'+esc(RS.fmtW(o.now, S.unit))+'</b><span>now</span></div><div><b>'+(o.due!=null ? esc(fmtDay(o.due, false)) : '—')+'</b><span>next weighing</span></div></div>'
     + est
-    + '<div class="row" style="align-items:end;margin:10px 0"><div style="width:160px"><label for="dD">Add a weighing on</label><input type="date" id="dD" value="'+todayStr()+'"></div><div style="width:130px"><label for="dW">Weight ('+S.unit+')</label><input id="dW" inputmode="decimal" autocomplete="off"></div><button type="button" id="btnAddW">Add</button></div>'
+    + '<div class="row" style="align-items:end;margin:10px 0"><div style="width:160px"><label for="dD">Add a weighing on</label><input type="date" id="dD" value="'+todayStr()+'" min="1990-01-01" max="'+todayStr()+'"></div><div style="width:130px"><label for="dW">Weight ('+S.unit+')</label><input id="dW" inputmode="decimal" autocomplete="off"></div><button type="button" id="btnAddW">Add</button></div>'
     + '<p class="hint" id="dNote" aria-live="polite"></p>'
     + '<div class="tablewrap"><table><thead><tr><th scope="col">Date</th><th scope="col">Weight</th><th scope="col">Change</th><th scope="col">Lost total</th><th scope="col"><span class="sr">Delete</span></th></tr></thead><tbody>'+rows+'</tbody></table></div>'
-    + '<details><summary>Edit this blank</summary><div class="addgrid" style="margin-top:10px"><div><label for="eCode">Number</label><input id="eCode" value="'+esc(b.code)+'"></div><div><label for="eSp">Wood</label><input id="eSp" list="spList" value="'+esc(b.sp)+'"></div><div><label for="eR">Roughed on</label><input type="date" id="eR" value="'+esc(b.roughed)+'"></div><div class="wide"><label for="eN">Notes</label><textarea id="eN" rows="2">'+esc(b.note)+'</textarea></div></div>'
+    + '<details><summary>Edit this blank</summary><div class="addgrid" style="margin-top:10px"><div><label for="eCode">Number</label><input id="eCode" value="'+esc(b.code)+'"></div><div><label for="eSp">Wood</label><input id="eSp" list="spList" value="'+esc(b.sp)+'"></div><div><label for="eR">Roughed on</label><input type="date" id="eR" value="'+esc(b.roughed)+'" min="1990-01-01" max="'+todayStr()+'"></div><div class="wide"><label for="eN">Notes</label><textarea id="eN" rows="2">'+esc(b.note)+'</textarea></div></div>'
     + '<div class="row" style="margin-top:10px"><button type="button" class="small" id="btnEdit">Save changes</button><button type="button" class="small" id="btnDel" style="border-color:var(--warn);color:var(--warn)">Delete this blank</button></div></details>'
     + (b.note ? '<p style="margin:10px 0 0"><b>Notes:</b> '+esc(b.note)+'</p>' : '')
     + '<div class="dlgbar"><button type="button" id="btnDone">'+(b.done ? 'Put it back on the shelf' : 'I finish-turned it')+'</button><button type="button" class="small" id="btnLab1">Print its label</button><button type="button" class="primary" id="btnClose">Close</button></div>';
   $('dlgBody').innerHTML = h;
   var d = $('dlg'); if(!d.open){ if(d.showModal) d.showModal(); else d.setAttribute('open', ''); track('detail-open'); var hh = $('dlgH'); if(hh){ hh.setAttribute('tabindex', '-1'); hh.focus(); } }
 }
-function closeDlg(){ OPEN = null; var d = $('dlg'); if(d.open){ if(d.close) d.close(); else d.removeAttribute('open'); } }
-$('dlg').addEventListener('close', function(){ OPEN = null; });
+function closeDlg(){ OPEN = null; var d = $('dlg'); if(d.open){ if(d.close) d.close(); else d.removeAttribute('open'); } $('dlgBody').innerHTML = ''; }
+$('dlg').addEventListener('close', function(){ OPEN = null; $('dlgBody').innerHTML = ''; });
 
 /* ---------- actions ---------- */
 function afterWeigh(b, day){
@@ -851,7 +856,9 @@ function printLabels(list){
   document.body.classList.add('printing-labels'); track('labels-print'); trackU('u-export');
   setTimeout(function(){ window.print(); }, 50);
 }
-window.addEventListener('afterprint', function(){ document.body.classList.remove('printing-labels'); });
+function clearLabels(){ if(!document.body.classList.contains('printing-labels')) return; document.body.classList.remove('printing-labels'); $('sheet').innerHTML = ''; }
+window.addEventListener('afterprint', clearLabels);
+document.addEventListener('pointerdown', clearLabels, true);
 function copy(text, msg){
   function done(){ say(msg); }
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function(){ prompt('Copy this link:', text); });
@@ -957,25 +964,28 @@ document.addEventListener('click', function(e){
       if(!(ev >= 1 && ev <= 120)){ $('setNote').textContent = 'Weigh every 1 to 120 days.'; return; }
       S.rule = {p:p, d:dy, every:ev}; save(); renderAll(); $('setNote').textContent = 'Saved. Every tag has been re-checked with the new rule.'; return; }
     case 'btnUnlock': {
+      if(unlocking) return;
       var em = ($('proEmail').value||'').trim().toLowerCase(), pn = $('proNote');
       pn.className = '';
       if(em && em.indexOf('@')<0){
         var code = em.toUpperCase().replace(/\s+/g,'');
         if(!window.crypto || !crypto.subtle){ pn.className = 'err'; pn.textContent = 'This browser can’t check codes. Try another browser.'; return; }
-        pn.textContent = 'Checking…';
+        unlocking = true; pn.textContent = 'Checking…';
         sha256hex(code).then(function(hx){ return giftAsk(hx).then(function(){ return hx; }); }).then(function(hx){
+          unlocking = false;
           if(GIFT_OK[hx]){ PRO = {email:'', gift:hx.slice(0,12)}; lsSet(PROKEY, PRO); track('pro-gift'); track('gift-' + hx.slice(0,8), true); renderAll(); say('Pro unlocked'); }
           else { pn.className = 'err'; pn.textContent = 'That code didn’t work. Check it against your email, letter for letter.'; }
-        }).catch(function(){ pn.className = 'err'; pn.textContent = 'Couldn’t check the code right now. That says nothing about your code: try again in a few minutes.'; });
+        }).catch(function(){ unlocking = false; pn.className = 'err'; pn.textContent = 'Couldn’t check the code right now. That says nothing about your code: try again in a few minutes.'; });
         return;
       }
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ $('proEmail').focus(); pn.className = 'err'; pn.textContent = 'Enter the email you used on Whop, or your gift code.'; return; }
-      pn.textContent = 'Checking…';
+      unlocking = true; pn.textContent = 'Checking…';
       verifyEmail(em).then(function(j){
+        unlocking = false;
         if(j && j.ok && j.valid){ PRO = {email:em, checked:Date.now()}; lsSet(PROKEY, PRO); track('pro-unlocked'); renderAll(); say('Pro unlocked'); }
         else if(j && j.ok){ pn.className = 'err'; pn.textContent = 'No Pro found for that email. Use the email from your Whop receipt.'; track('pro-notfound'); }
         else { pn.className = 'err'; pn.textContent = 'Couldn’t check right now. Please try again in a minute.'; }
-      }, function(){ pn.className = 'err'; pn.textContent = 'Couldn’t reach the check. Check your connection and try again.'; });
+      }, function(){ unlocking = false; pn.className = 'err'; pn.textContent = 'Couldn’t reach the check. Check your connection and try again.'; });
       return; }
   }
 });
@@ -1020,9 +1030,9 @@ if(BOUGHT){
 }
 renderAll();
 recheckPro();
-var seenPro = false, proVis = false;
-function proSeen(){ if(proVis && !seenPro && !isPro() && !SELFTEST){ seenPro = true; track('pro-view'); } }
-try{ new IntersectionObserver(function(es){ es.forEach(function(x){ proVis = x.isIntersecting; proSeen(); }); }).observe($('proSec')); }catch(e){}
+var seenPro = false, proVis = false, proObs = null;
+function proSeen(){ if(proVis && !seenPro && !isPro() && !SELFTEST){ seenPro = true; track('pro-view'); if(proObs){ proObs.disconnect(); proObs = null; } } }
+if(!isPro() && !SELFTEST) try{ proObs = new IntersectionObserver(function(es){ es.forEach(function(x){ proVis = x.isIntersecting; proSeen(); }); }); proObs.observe($('proSec')); }catch(e){}
 function visitCheck(){
   var td = todayStr();
   if(EX || SELFTEST || !S.blanks.length){ return; }
@@ -1065,9 +1075,9 @@ if(GC_CODE){
   if(!SELFTEST) GCQ.unshift({pv:true});
   var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js';
   gs.setAttribute('data-goatcounter', 'https://'+GC_CODE+'.goatcounter.com/count'); gs.setAttribute('data-goatcounter-settings', '{"no_onload": true}');
-  gs.onload = function(){ try{ var gc = window.goatcounter; if(gc && gc.filter){ var f = gc.filter; gc.filter = function(){ try{ return f.apply(this, arguments); }catch(e){ return false; } }; } }catch(e){} if(window.goatcounter && window.goatcounter.count){ GCREADY = true; } };
+  gs.onload = function(){ try{ var gc = window.goatcounter; if(gc && gc.filter){ var f = gc.filter; gc.filter = function(){ try{ return f.apply(this, arguments); }catch(e){ return false; } }; } }catch(e){} if(window.goatcounter && window.goatcounter.count){ GCREADY = true; GCWAITS = 0; if(!GCBUSY && GCQ.length) gcDrain(); } };
   document.head.appendChild(gs);
-  (function poll(n){ if(window.goatcounter && window.goatcounter.count){ GCREADY = true; } else if(n < 120) setTimeout(function(){ poll(n+1); }, 250); })(0);
+  (function poll(n){ if(window.goatcounter && window.goatcounter.count){ GCREADY = true; GCWAITS = 0; if(!GCBUSY && GCQ.length) gcDrain(); } else if(n < 120) setTimeout(function(){ poll(n+1); }, 250); })(0);
   if(!GCBUSY && GCQ.length) gcDrain();
 }
 window.__rs = {S:function(){ return S; }, track:track, GCQ:GCQ};
