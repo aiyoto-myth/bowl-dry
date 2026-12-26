@@ -810,7 +810,7 @@ function saveWeigh(b, raw, focusNext){
   return true;
 }
 function addBlank(){
-  if(EX){ $('addNote').textContent = 'This is the example shelf. Go back to your shelf to add your own.'; return; }
+  if(EX){ $('addNote').innerHTML = 'This is the example shelf. <button type="button" class="link" id="btnAddExOff">Clear example &amp; add to my shelf</button>'; return; }
   var code = RS.normCode($('aCode').value) || RS.nextCode(S.blanks), sp = $('aSp').value.trim().slice(0, 60), day = $('aDate').value || todayStr();
   if(!okDay(day)){ $('aDate').focus(); $('addNote').textContent = 'Pick the date you roughed it (or first weighed it).'; return; }
   if(day > todayStr()){ $('aDate').focus(); $('addNote').textContent = 'That date is in the future.'; return; }
@@ -837,6 +837,7 @@ function startOnce(){
 }
 function download(name, text, type){
   var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type:type})); a.download = name;
+  a.textContent = name; a.style.display = 'none'; a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1;
   document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 function csvAll(){
@@ -880,7 +881,7 @@ function exampleShelf(){
 }
 function setExample(on){
   if(on){ if(!EX) MINE = S; S = cleanState(JSON.parse(JSON.stringify(MINE))); S.blanks = exampleShelf(); EX = true; track('example'); }
-  else { if(MINE) S = MINE; MINE = null; EX = false; setTimeout(proSeen, 0); }
+  else { if(MINE) S = MINE; MINE = null; EX = false; $('addNote').textContent = ''; setTimeout(proSeen, 0); }
   closeDlg(); renderAll();
   if(on) $('shelfH').scrollIntoView({behavior:'smooth'});
 }
@@ -920,6 +921,7 @@ document.addEventListener('click', function(e){
       return; }
     case 'btnExample': setExample(true); return;
     case 'btnExOff': setExample(false); return;
+    case 'btnAddExOff': setExample(false); addBlank(); return;
     case 'btnClose': closeDlg(); return;
     case 'btnAddW': {
       var bw = byId(OPEN); if(!bw) return;
