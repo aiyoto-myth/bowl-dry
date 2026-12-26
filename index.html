@@ -13,31 +13,32 @@
 <meta property="og:url" content="https://samsbench.com/bowl-dry/">
 <meta property="og:image" content="https://samsbench.com/bowl-dry/og.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236b3f1f'/%3E%3Cpath d='M5 13h22c0 8-4.5 13-11 13S5 21 5 13z' fill='%23f7edd6'/%3E%3Cpath d='M8 15c2 2.5 5 3.5 8 3.5s6-1 8-3.5' fill='none' stroke='%236b3f1f' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Zilla+Slab:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#efe6d6; --panel:#fbf7ef; --ink:#221a12; --ink2:#4b3f33; --line:#cdbfa8;
-  --walnut:#6b3f1f; --walnut-ink:#fff8ee; --tag:#f7edd6; --tag-edge:#c9b38a; --string:#9a8466;
+  --walnut:#6b3f1f; --walnut-ink:#fff8ee; --link:#6b3f1f; --tag:#f7edd6; --tag-edge:#c9b38a; --string:#9a8466;
   --wet:#2b5d8a; --dry:#a35c12; --ready:#2f6b35; --done:#5b5148; --warn:#b3261e; --focus:#1f5fd1;
   --marker:"Permanent Marker","Comic Sans MS",cursive; --slab:"Zilla Slab",Georgia,serif; --code:"Zilla Slab",Georgia,serif;
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){ --bg:#1b1713; --panel:#26211b; --ink:#f3ece1; --ink2:#d6cbbb; --line:#463d33; --tag:#efe3c8; --focus:#8fb4ff; --walnut:#8a5530; }
+  :root:not([data-theme="light"]){ --bg:#1b1713; --panel:#26211b; --ink:#f3ece1; --ink2:#d6cbbb; --line:#463d33; --tag:#efe3c8; --focus:#8fb4ff; --walnut:#8a5530; --link:#e4a86e; --warn:#ff7b72; }
 }
-:root[data-theme="dark"]{ --bg:#1b1713; --panel:#26211b; --ink:#f3ece1; --ink2:#d6cbbb; --line:#463d33; --tag:#efe3c8; --focus:#8fb4ff; --walnut:#8a5530; }
+:root[data-theme="dark"]{ --bg:#1b1713; --panel:#26211b; --ink:#f3ece1; --ink2:#d6cbbb; --line:#463d33; --tag:#efe3c8; --focus:#8fb4ff; --walnut:#8a5530; --link:#e4a86e; --warn:#ff7b72; }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--walnut)}
+a{color:var(--link)}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .btn:focus-within{outline:3px solid var(--focus);outline-offset:2px}
 button,.btn{font:inherit;font-size:16px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block;line-height:1.3}
 button.primary,.btn.primary{background:var(--walnut);border-color:var(--walnut);color:var(--walnut-ink);font-weight:700}
 button.small,.btn.small{font-size:15px;padding:8px 12px;border-width:1.5px;min-height:40px}
-button.link{border:0;background:none;padding:0;color:var(--walnut);text-decoration:underline;font-size:inherit}
+button.link{border:0;background:none;padding:0;color:var(--link);text-decoration:underline;font-size:inherit}
 input,select,textarea{font:inherit;font-size:17px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) input, :root:not([data-theme="light"]) select, :root:not([data-theme="light"]) textarea{background:#14110e} }
 label{display:block;font-size:15px;font-weight:600;margin:0 0 4px}
@@ -89,8 +90,12 @@ label{display:block;font-size:15px;font-weight:600;margin:0 0 4px}
 .wunit select{width:auto}
 
 /* ---- shelf ---- */
-.shelfhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:6px 0 12px}
+.shelfhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}
 .shelfhead h2{font-family:var(--slab);font-size:30px;margin:0;flex:1 1 auto}
+.shelf-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.shelf-tools input{flex:1 1 200px;max-width:320px;font-size:15px;padding:7px 10px}
+.shelf-tools select{width:auto;font-size:15px;padding:7px 10px}
+.shelf-tools[hidden]{display:none}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
 .tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding:6px 0 0}
@@ -106,10 +111,20 @@ label{display:block;font-size:15px;font-weight:600;margin:0 0 4px}
 .tagcard .big b{font-size:20px;font-family:var(--slab)}
 .stamp{position:absolute;right:10px;top:12px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border:2px solid currentColor;border-radius:6px;padding:2px 6px;transform:rotate(4deg);background:rgba(255,255,255,.55)}
 .st-new{color:var(--wet)} .st-drying{color:var(--wet)} .st-slowing{color:var(--dry)} .st-ready{color:var(--ready)} .st-check{color:var(--dry)} .st-done{color:var(--done)}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .dlg .st-new, :root:not([data-theme="light"]) .dlg .st-drying{color:#7bb4e8}
+  :root:not([data-theme="light"]) .dlg .st-slowing, :root:not([data-theme="light"]) .dlg .st-check{color:#f0a454}
+  :root:not([data-theme="light"]) .dlg .st-ready{color:#72c97a}
+  :root:not([data-theme="light"]) .dlg .st-done{color:#c0b6aa}
+}
+:root[data-theme="dark"] .dlg .st-new, :root[data-theme="dark"] .dlg .st-drying{color:#7bb4e8}
+:root[data-theme="dark"] .dlg .st-slowing, :root[data-theme="dark"] .dlg .st-check{color:#f0a454}
+:root[data-theme="dark"] .dlg .st-ready{color:#72c97a}
+:root[data-theme="dark"] .dlg .st-done{color:#c0b6aa}
 .shelfempty{background:var(--panel);border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center}
 
 /* ---- detail dialog ---- */
-dialog{border:0;border-radius:14px;padding:0;max-width:680px;width:calc(100% - 24px);background:var(--panel);color:var(--ink)}
+dialog{border:0;border-radius:14px;padding:0;max-width:680px;width:calc(100% - 24px);max-height:92vh;overflow-y:auto;background:var(--panel);color:var(--ink)}
 dialog::backdrop{background:rgba(20,14,8,.55)}
 .dlg{padding:18px}
 .dlg h3{font-family:var(--code);font-weight:700;font-size:34px;margin:0;line-height:1.1;overflow-wrap:anywhere}
@@ -119,7 +134,7 @@ dialog::backdrop{background:rgba(20,14,8,.55)}
 .facts div{background:var(--bg);border-radius:8px;padding:8px}
 .facts b{display:block;font-family:var(--slab);font-size:22px;line-height:1.1}
 .facts span{font-size:13px}
-@media (max-width:480px){ .facts{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:480px){ .facts{grid-template-columns:repeat(2,minmax(0,1fr))} th,td{font-size:13.5px;padding:5px 4px} .dlg{padding:14px} }
 .tablewrap{overflow-x:auto;position:relative}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:right;padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -135,15 +150,32 @@ summary{cursor:pointer;font-weight:700}
 @media (max-width:760px){ .pro{grid-template-columns:minmax(0,1fr)} }
 .pro ul{padding-left:20px;margin:8px 0}
 .price{font-family:var(--slab);font-size:44px;line-height:1}
+.err{color:var(--warn);font-weight:600}
+.ok{color:var(--ready);font-weight:600}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .ok{color:#72c97a} }
+:root[data-theme="dark"] .ok{color:#72c97a}
 .how ol{padding-left:22px;margin:6px 0}
 .how li{margin:0 0 6px}
 footer{max-width:1120px;margin:0 auto;padding:10px 16px 40px;font-size:15px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:10px;font-size:15px;font-weight:600;max-width:92vw;box-shadow:0 4px 16px rgba(0,0,0,.28);z-index:80;display:none}
 .sheet{display:none}
 
 @media print{
-  body{background:#fff}
+  body{background:#fff;color:#000}
   body.printing-labels > *:not(.sheet){display:none !important}
   body.printing-labels .sheet{display:grid !important;grid-template-columns:repeat(3,1fr);gap:6mm}
+  body:not(.printing-labels) #weighSec,
+  body:not(.printing-labels) #addSec,
+  body:not(.printing-labels) #proSec,
+  body:not(.printing-labels) .notice,
+  body:not(.printing-labels) .chips,
+  body:not(.printing-labels) .shelf-tools,
+  body:not(.printing-labels) .shelf-actions,
+  body:not(.printing-labels) .how,
+  body:not(.printing-labels) #toast,
+  body:not(.printing-labels) footer{display:none !important}
+  body:not(.printing-labels) .top{background:#fff !important;color:#000 !important;border-bottom:2px solid #000}
+  body:not(.printing-labels) .tagcard{break-inside:avoid;box-shadow:none}
   .lab{border:1px dashed #888;padding:4mm;break-inside:avoid;font:11pt system-ui,sans-serif;color:#000}
   .lab b{display:block;font-family:var(--code);font-weight:700;font-size:30pt;line-height:1}
 }
@@ -157,7 +189,7 @@ footer{max-width:1120px;margin:0 auto;padding:10px 16px 40px;font-size:15px}
 </div></header>
 
 <main class="wrap">
-  <div class="notice" id="exNote" hidden><span>This is an <b>example shelf</b>. Nothing here is saved; your own shelf is untouched.</span><button type="button" class="small" id="btnExOff">Back to my shelf</button></div>
+  <div class="notice" id="exNote" hidden><span>This is an <b>example shelf</b>. Nothing here is saved; your own shelf is untouched.</span><button type="button" class="small" id="btnExOff">Clear example &amp; start my shelf</button></div>
   <div class="notice" id="storeNote" hidden><span>This browser isn’t saving (private mode or storage blocked). Use a normal window or download a backup before you close it.</span></div>
 
   <div class="cols">
@@ -206,8 +238,17 @@ footer{max-width:1120px;margin:0 auto;padding:10px 16px 40px;font-size:15px}
       <button type="button" class="small" data-f="done" aria-pressed="false">Finish-turned</button>
     </div>
   </div>
+  <div class="shelf-tools" id="shelfTools" hidden>
+    <input type="search" id="shelfSearch" placeholder="Filter by number, wood, or note…" aria-label="Filter blanks" autocomplete="off">
+    <select id="shelfSort" aria-label="Sort blanks">
+      <option value="status">Sort: Status</option>
+      <option value="code">Sort: Blank number</option>
+      <option value="lost">Sort: Most weight lost</option>
+      <option value="oldest">Sort: Oldest roughed</option>
+    </select>
+  </div>
   <div id="shelf"></div>
-  <div class="row" style="margin:14px 0 22px">
+  <div class="row shelf-actions" style="margin:14px 0 22px">
     <button type="button" class="small" id="btnLabels">Print number labels</button>
     <button type="button" class="small" id="btnBackup">Download backup</button>
     <label class="btn small" style="margin:0;font-weight:400">Restore backup<input type="file" id="restoreIn" accept="application/json,.json" class="sr"></label>
@@ -238,12 +279,13 @@ footer{max-width:1120px;margin:0 auto;padding:10px 16px 40px;font-size:15px}
 </main>
 
 <footer>
-  <p><b>Rough Shelf.</b> Everything you type stays in this browser; nothing is uploaded. Download a backup now and then, and use it to move your shelf to another phone or computer. Pro is sold through Whop. Made by Sam at <a href="https://samsbench.com/?via=rs-footer">samsbench.com</a>.</p>
+  <p><b>Rough Shelf.</b> Everything you type stays in this browser; nothing is uploaded. Download a backup now and then, and use it to move your shelf to another phone or computer. Pro is sold through Whop. <a href="https://samsbench.com/?via=rs-footer">All tools at samsbench.com</a>.</p>
   <p style="margin:10px 0 0">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p>
 </footer>
 
 <div class="sheet" id="sheet"></div>
 <dialog id="dlg" aria-labelledby="dlgH"><div class="dlg" id="dlgBody"></div></dialog>
+<div id="toast" role="status"></div>
 <div class="sr" id="live" aria-live="polite"></div>
 
 <script id="core">
@@ -388,7 +430,11 @@ function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function lsGet(k, d){ try{ var t = localStorage.getItem(k); return t ? JSON.parse(t) : d; }catch(e){ return d; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
-function say(t){ $('live').textContent=''; setTimeout(function(){ $('live').textContent=t; },30); }
+var toastT = null;
+function say(t){
+  $('live').textContent=''; setTimeout(function(){ $('live').textContent=t; },30);
+  var el = $('toast'); if(el && t){ el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(function(){ el.style.display = 'none'; }, 3800); }
+}
 function pad(n){ return (n<10?'0':'') + n; }
 function todayStr(){ var d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 function today(){ return RS.dayNum(todayStr()); }
@@ -496,7 +542,7 @@ function cleanState(s){
   return o;
 }
 var S = cleanState(lsGet(KEY, null));
-var MINE = null, EX = false, STORE_OK = true, FILTER = 'all', OPEN = null;
+var MINE = null, EX = false, STORE_OK = true, FILTER = 'all', SEARCH = '', SORT = 'status', OPEN = null;
 function save(){ if(EX || SELFTEST) return true; STORE_OK = lsSet(KEY, S); $('storeNote').hidden = STORE_OK; return STORE_OK; }
 function active(){ return S.blanks.filter(function(b){ return !b.done; }); }
 function byId(id){ return S.blanks.filter(function(b){ return b.id === id; })[0] || null; }
@@ -596,13 +642,27 @@ function renderShelf(){
   var rows = S.blanks.map(function(b){ return {b:b, o:st(b)}; });
   var counts = {all:rows.length, ready:0, drying:0, done:0};
   rows.forEach(function(x){ if(x.o.state==='ready' || x.o.state==='check') counts.ready++; else if(x.o.state==='done') counts.done++; else counts.drying++; });
-  var vis = rows.filter(function(x){ return FILTER==='all' ? true : FILTER==='ready' ? (x.o.state==='ready' || x.o.state==='check') : FILTER==='done' ? x.o.state==='done' : (x.o.state!=='ready' && x.o.state!=='check' && x.o.state!=='done'); });
+  var q = SEARCH.trim().toLowerCase();
+  var vis = rows.filter(function(x){
+    if(FILTER==='ready' && x.o.state!=='ready' && x.o.state!=='check') return false;
+    if(FILTER==='done' && x.o.state!=='done') return false;
+    if(FILTER==='drying' && (x.o.state==='ready' || x.o.state==='check' || x.o.state==='done')) return false;
+    if(q && [x.b.code, x.b.sp, x.b.note, WORD[x.o.state]].join(' ').toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
   var rank = {ready:0, check:1, confirm:2, slowing:3, gaining:4, drying:5, new:6, done:7};
-  vis.sort(function(a, b){ return rank[a.o.state] - rank[b.o.state] || String(a.b.code).localeCompare(String(b.b.code), 'en-US', {numeric:true}); });
+  var byCodeCmp = function(a, b){ return String(a.b.code).localeCompare(String(b.b.code), 'en-US', {numeric:true}); };
+  vis.sort(function(a, b){
+    if(SORT === 'code') return byCodeCmp(a, b);
+    if(SORT === 'lost') return (b.o.lostPct || 0) - (a.o.lostPct || 0) || byCodeCmp(a, b);
+    if(SORT === 'oldest') return (RS.dayNum(a.b.roughed) || 9e9) - (RS.dayNum(b.b.roughed) || 9e9) || byCodeCmp(a, b);
+    return rank[a.o.state] - rank[b.o.state] || byCodeCmp(a, b);
+  });
   Array.prototype.forEach.call($('chips').children, function(c){ var f = c.getAttribute('data-f'); c.setAttribute('aria-pressed', String(f===FILTER)); c.textContent = {all:'All', ready:'Steady', drying:'Still drying', done:'Finish-turned'}[f] + ' (' + counts[f] + ')'; });
   $('shelfH').textContent = EX ? 'Example shelf' : 'Your shelf';
-  if(!rows.length){ $('shelf').innerHTML = '<div class="shelfempty">Your roughed blanks will hang here as tags, each with its own drying curve.</div>'; return; }
-  if(!vis.length){ $('shelf').innerHTML = '<div class="shelfempty">None here right now.</div>'; return; }
+  $('shelfTools').hidden = !rows.length;
+  if(!rows.length){ $('shelf').innerHTML = '<div class="shelfempty"><p style="margin:0 0 12px">Your roughed blanks will hang here as tags, each with its own drying curve.</p><button type="button" class="primary" data-ex="1">Load realistic example shelf</button></div>'; return; }
+  if(!vis.length){ $('shelf').innerHTML = '<div class="shelfempty">None match right now.' + (q ? ' <button type="button" class="small" id="btnClearSearch">Clear search</button>' : '') + '</div>'; return; }
   $('shelf').innerHTML = '<div class="tags">' + vis.map(function(x){
     var b = x.b, o = x.o;
     return '<button type="button" class="tagcard" data-open="'+esc(b.id)+'" aria-label="Blank '+esc(b.code)+', '+esc(b.sp)+', '+esc(WORD[o.state])+'">'
@@ -629,11 +689,11 @@ function renderPro(){
       + '<ul><li><b>Unlimited blanks</b> (free: '+FREE_N+' on the shelf at once; finish-turned ones never count)</li>'
       + '<li><b>When will it be steady?</b> After 4 weighings over three weeks or more, Rough Shelf fits that bowl’s own drying curve and estimates the date it goes steady</li></ul>'
       + '<p>Backups and the spreadsheet export are free: it’s your data.</p></div>'
-      + '<div><div class="price">'+PRICE+'<span style="font-size:20px"> a month</span></div><p style="margin:4px 0 12px">First month free. Cancel any time. Paid through Whop.</p>'
-      + '<p><a class="btn primary" href="'+esc(buyUrl())+'" target="_blank" rel="noopener" data-buy="1">Try Pro free for a month</a></p>'
-      + (bought ? '<p><b>Thanks for joining Pro!</b> Enter the email you used on Whop to unlock.</p>' : '')
+      + '<div><div class="price">'+PRICE+'<span style="font-size:20px"> a month</span></div><p style="margin:4px 0 12px">First month free. Cancel any time · 30-day refunds. Secure checkout via Whop.</p>'
+      + '<p><a class="btn primary" href="'+esc(buyUrl())+'" target="_blank" rel="noopener noreferrer" data-buy="1">Try Pro free for a month</a></p>'
+      + (bought ? '<p class="ok">Thanks for joining Pro! Enter the email you used on Whop to unlock.</p>' : '')
       + '<label for="proEmail" style="margin-top:14px">Already have Pro? Enter the email you used on Whop, or a gift code</label>'
-      + '<div class="row"><input type="text" id="proEmail" autocomplete="email" autocapitalize="off" spellcheck="false" style="flex:1 1 200px"><button type="button" id="btnUnlock">Unlock</button></div>'
+      + '<div class="row"><input type="text" id="proEmail" placeholder="you@example.com or gift code" autocomplete="email" autocapitalize="off" spellcheck="false" style="flex:1 1 200px"><button type="button" id="btnUnlock">Unlock</button></div>'
       + '<p id="proNote" aria-live="polite" style="margin:8px 0 0"></p></div></div>';
   } else {
     h = '<div class="pro"><div><h2 id="proH">Pro is unlocked</h2><p>On this browser'+(PRO.email ? ', for '+esc(PRO.email) : ' with a gift code')+'. Thank you. On a new phone, type the same email or code under Pro.</p></div>'
@@ -770,7 +830,7 @@ function download(name, text, type){
 }
 function csvAll(){
   var lines = [['number','wood','roughed','date','grams','lost_since_first_pct','status','finish_turned','notes'].join(',')];
-  S.blanks.forEach(function(b){ var o = st(b); o.pts.forEach(function(p){ lines.push([RS.csvCell(b.code), RS.csvCell(b.sp), b.roughed, p.d, Math.round(p.g*10)/10, ((o.start - p.g)/o.start*100).toFixed(2), WORD[o.state], b.done ? 'yes' : '', RS.csvCell(b.note)].join(',')); }); });
+  S.blanks.forEach(function(b){ var o = st(b); o.pts.forEach(function(p){ lines.push([RS.csvCell(b.code), RS.csvCell(b.sp), RS.csvCell(b.roughed), RS.csvCell(p.d), Math.round(p.g*10)/10, ((o.start - p.g)/o.start*100).toFixed(2), RS.csvCell(WORD[o.state]), b.done ? 'yes' : '', RS.csvCell(b.note)].join(',')); }); });
   return lines.join('\r\n') + '\r\n';
 }
 function printLabels(list){
@@ -781,7 +841,7 @@ function printLabels(list){
 }
 window.addEventListener('afterprint', function(){ document.body.classList.remove('printing-labels'); });
 function copy(text, msg){
-  function done(){ say(msg); alert(msg + '\n\n' + text); }
+  function done(){ say(msg); }
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function(){ prompt('Copy this link:', text); });
   else prompt('Copy this link:', text);
 }
@@ -855,13 +915,15 @@ document.addEventListener('click', function(e){
       var dd = $('dD').value, msg = '';
       if(!commitWeight(bw, dd, $('dW').value, function(t){ msg = t; $('dNote').textContent = t; })) return;
       renderAll(); if($('dNote')) $('dNote').textContent = msg + (EX ? ' (Example shelf: not saved.)' : ''); var f = $('dW'); if(f){ f.value = ''; f.focus(); } return; }
+    case 'btnClearSearch': SEARCH = ''; $('shelfSearch').value = ''; renderShelf(); return;
     case 'btnEdit': {
       var be = byId(OPEN); if(!be) return;
-      var nc = RS.normCode($('eCode').value);
-      if(!nc){ say('A blank needs a number.'); return; }
-      if(byCode(nc).some(function(x){ return x.id !== be.id; })){ alert('Another blank is already numbered ' + nc + '.'); return; }
-      be.code = nc; be.sp = $('eSp').value.trim().slice(0,60); be.roughed = $('eR').value || be.roughed; be.note = $('eN').value.trim().slice(0,400);
-      save(); renderAll(); say('Saved.'); return; }
+      var nc = RS.normCode($('eCode').value), er = $('eR').value;
+      if(!nc){ $('eCode').focus(); $('dNote').textContent = 'A blank needs a number.'; say('A blank needs a number.'); return; }
+      if(byCode(nc).some(function(x){ return x.id !== be.id; })){ $('eCode').focus(); $('dNote').textContent = 'Another blank is already numbered ' + nc + '.'; say('Another blank is already numbered ' + nc + '.'); return; }
+      if(er && (!okDay(er) || er > todayStr())){ $('eR').focus(); $('dNote').textContent = 'Roughed date must be today or earlier.'; return; }
+      be.code = nc; be.sp = $('eSp').value.trim().slice(0,60); be.roughed = er || ''; be.note = $('eN').value.trim().slice(0,400);
+      save(); renderAll(); say(EX ? 'Updated on example shelf (not saved).' : 'Saved.'); return; }
     case 'btnDel': { var bx = byId(OPEN); if(bx && confirm('Delete blank ' + bx.code + ' and all its weighings?')){ S.blanks = S.blanks.filter(function(x){ return x.id !== bx.id; }); save(); closeDlg(); renderAll(); say('Deleted.'); } return; }
     case 'btnDone': {
       var bf = byId(OPEN); if(!bf) return;
@@ -882,27 +944,30 @@ document.addEventListener('click', function(e){
       if(!(ev >= 1 && ev <= 120)){ $('setNote').textContent = 'Weigh every 1 to 120 days.'; return; }
       S.rule = {p:p, d:dy, every:ev}; save(); renderAll(); $('setNote').textContent = 'Saved. Every tag has been re-checked with the new rule.'; return; }
     case 'btnUnlock': {
-      var em = ($('proEmail').value||'').trim().toLowerCase();
+      var em = ($('proEmail').value||'').trim().toLowerCase(), pn = $('proNote');
+      pn.className = '';
       if(em && em.indexOf('@')<0){
         var code = em.toUpperCase().replace(/\s+/g,'');
-        if(!window.crypto || !crypto.subtle){ $('proNote').textContent = 'This browser can’t check codes. Try another browser.'; return; }
-        $('proNote').textContent = 'Checking…';
+        if(!window.crypto || !crypto.subtle){ pn.className = 'err'; pn.textContent = 'This browser can’t check codes. Try another browser.'; return; }
+        pn.textContent = 'Checking…';
         sha256hex(code).then(function(hx){ return giftAsk(hx).then(function(){ return hx; }); }).then(function(hx){
           if(GIFT_OK[hx]){ PRO = {email:'', gift:hx.slice(0,12)}; lsSet(PROKEY, PRO); track('pro-gift'); track('gift-' + hx.slice(0,8), true); renderAll(); say('Pro unlocked'); }
-          else $('proNote').textContent = 'That code didn’t work. Check it against your email, letter for letter.';
-        }).catch(function(){ $('proNote').textContent = 'Couldn’t check the code right now. That says nothing about your code: try again in a few minutes.'; });
+          else { pn.className = 'err'; pn.textContent = 'That code didn’t work. Check it against your email, letter for letter.'; }
+        }).catch(function(){ pn.className = 'err'; pn.textContent = 'Couldn’t check the code right now. That says nothing about your code: try again in a few minutes.'; });
         return;
       }
-      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ $('proEmail').focus(); $('proNote').textContent = 'Enter the email you used on Whop, or your gift code.'; return; }
-      $('proNote').textContent = 'Checking…';
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ $('proEmail').focus(); pn.className = 'err'; pn.textContent = 'Enter the email you used on Whop, or your gift code.'; return; }
+      pn.textContent = 'Checking…';
       verifyEmail(em).then(function(j){
         if(j && j.ok && j.valid){ PRO = {email:em, checked:Date.now()}; lsSet(PROKEY, PRO); track('pro-unlocked'); renderAll(); say('Pro unlocked'); }
-        else if(j && j.ok){ $('proNote').textContent = 'No Pro found for that email. Use the email from your Whop receipt.'; track('pro-notfound'); }
-        else $('proNote').textContent = 'Couldn’t check right now. Please try again in a minute.';
-      }, function(){ $('proNote').textContent = 'Couldn’t reach the check. Check your connection and try again.'; });
+        else if(j && j.ok){ pn.className = 'err'; pn.textContent = 'No Pro found for that email. Use the email from your Whop receipt.'; track('pro-notfound'); }
+        else { pn.className = 'err'; pn.textContent = 'Couldn’t check right now. Please try again in a minute.'; }
+      }, function(){ pn.className = 'err'; pn.textContent = 'Couldn’t reach the check. Check your connection and try again.'; });
       return; }
   }
 });
+$('shelfSearch').addEventListener('input', function(){ SEARCH = this.value; renderShelf(); });
+$('shelfSort').addEventListener('change', function(){ SORT = this.value; renderShelf(); });
 $('unit').addEventListener('change', function(){ S.unit = $('unit').value; save(); renderAll(); });
 $('restoreIn').addEventListener('change', function(){
   var f = this.files && this.files[0]; this.value = ''; if(!f) return;
